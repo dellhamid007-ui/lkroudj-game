@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://clvwnpurp57mh"]
+
+[ext_resource type="Script" uid="uid://b2evlwoy2wk26" path="res://Scripts/stomp_button.gd" id="1_oprln"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_7sp3f"]
+size = Vector2(64, 16)
+
+[node name="StompButton" type="Area2D" unique_id=620909624]
+script = ExtResource("1_oprln")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1047791190]
+position = Vector2(0, -8)
+shape = SubResource("RectangleShape2D_7sp3f")

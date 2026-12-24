@@ -1,0 +1,41 @@
+[gd_scene format=3 uid="uid://155xx7s6y6ta"]
+
+[ext_resource type="PackedScene" uid="uid://bv1og65w15lgt" path="res://Scenes/world_a.tscn" id="1_bo1nx"]
+[ext_resource type="PackedScene" uid="uid://c16x12io5vrm7" path="res://Scenes/world_b.tscn" id="2_8gbba"]
+
+[node name="Main" type="Control" unique_id=1496697899]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=890694104]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 6
+
+[node name="Left" type="SubViewportContainer" parent="HBoxContainer" unique_id=1162129178]
+layout_mode = 2
+size_flags_horizontal = 3
+stretch = true
+
+[node name="SubViewport" type="SubViewport" parent="HBoxContainer/Left" unique_id=672350222]
+size = Vector2i(637, 720)
+
+[node name="WorldB" parent="HBoxContainer/Left/SubViewport" unique_id=1810846420 instance=ExtResource("1_bo1nx")]
+
+[node name="Right" type="SubViewportContainer" parent="HBoxContainer" unique_id=1128573631]
+layout_mode = 2
+size_flags_horizontal = 3
+stretch = true
+
+[node name="SubViewport" type="SubViewport" parent="HBoxContainer/Right" unique_id=493391815]
+size = Vector2i(637, 720)
+
+[node name="WorldA" parent="HBoxContainer/Right/SubViewport" unique_id=719142354 instance=ExtResource("2_8gbba")]

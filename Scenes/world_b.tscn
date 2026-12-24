@@ -1,0 +1,50 @@
+[gd_scene format=3 uid="uid://c16x12io5vrm7"]
+
+[ext_resource type="PackedScene" uid="uid://d0yro7c43kteh" path="res://Scenes/wall.tscn" id="1_3ivwy"]
+[ext_resource type="PackedScene" uid="uid://ckudr8chj1kgo" path="res://Scenes/player.tscn" id="2_350ig"]
+[ext_resource type="PackedScene" uid="uid://c11uqyip5egpj" path="res://Scenes/box.tscn" id="3_350ig"]
+[ext_resource type="PackedScene" uid="uid://clvwnpurp57mh" path="res://Scenes/stomp_button.tscn" id="4_1ryj5"]
+
+[node name="WorldA" type="Node2D" unique_id=1810846420]
+
+[node name="Background" type="ColorRect" parent="." unique_id=490310501]
+offset_left = -800.0
+offset_top = -600.0
+offset_right = 800.0
+offset_bottom = 600.0
+color = Color(0.10670038, 0.37560025, 3.3691526e-07, 1)
+
+[node name="Top" parent="." unique_id=1567839916 instance=ExtResource("1_3ivwy")]
+position = Vector2(0, -600)
+size = Vector2(1600, 32)
+
+[node name="Bottom" parent="." unique_id=2028109018 instance=ExtResource("1_3ivwy")]
+position = Vector2(0, 600)
+size = Vector2(1600, 32)
+
+[node name="Left" parent="." unique_id=703775191 instance=ExtResource("1_3ivwy")]
+position = Vector2(-800, 0)
+size = Vector2(32, 1200)
+
+[node name="Right" parent="." unique_id=1428010448 instance=ExtResource("1_3ivwy")]
+position = Vector2(800, 0)
+size = Vector2(32, 1200)
+
+[node name="Player" parent="." unique_id=1458187765 instance=ExtResource("2_350ig")]
+position = Vector2(0, 500)
+input_prefix = "p2"
+
+[node name="Wall" parent="." unique_id=1742003382 instance=ExtResource("1_3ivwy")]
+position = Vector2(475, 343)
+
+[node name="Wall3" parent="." unique_id=32530638 instance=ExtResource("1_3ivwy")]
+position = Vector2(232, 547)
+
+[node name="Wall4" parent="." unique_id=207901370 instance=ExtResource("1_3ivwy")]
+position = Vector2(393, 460)
+
+[node name="Box" parent="." unique_id=668956322 instance=ExtResource("3_350ig")]
+position = Vector2(79, 528)
+
+[node name="StompButton" parent="." unique_id=620909624 instance=ExtResource("4_1ryj5")]
+position = Vector2(-243, 581)

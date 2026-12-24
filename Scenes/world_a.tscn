@@ -1,0 +1,46 @@
+[gd_scene format=3 uid="uid://bv1og65w15lgt"]
+
+[ext_resource type="PackedScene" uid="uid://d0yro7c43kteh" path="res://Scenes/wall.tscn" id="1_4usfe"]
+[ext_resource type="PackedScene" uid="uid://ckudr8chj1kgo" path="res://Scenes/player.tscn" id="2_64pol"]
+[ext_resource type="PackedScene" uid="uid://clvwnpurp57mh" path="res://Scenes/stomp_button.tscn" id="3_64pol"]
+
+[node name="WorldB" type="Node2D" unique_id=1810846420]
+
+[node name="Background" type="ColorRect" parent="." unique_id=490310501]
+offset_left = -800.0
+offset_top = -600.0
+offset_right = 800.0
+offset_bottom = 600.0
+color = Color(0.57635814, 2.6471912e-07, 0.29041058, 1)
+
+[node name="Top" parent="." unique_id=1567839916 instance=ExtResource("1_4usfe")]
+position = Vector2(0, -600)
+size = Vector2(1600, 32)
+
+[node name="Bottom" parent="." unique_id=2028109018 instance=ExtResource("1_4usfe")]
+position = Vector2(0, 600)
+size = Vector2(1600, 32)
+
+[node name="Left" parent="." unique_id=703775191 instance=ExtResource("1_4usfe")]
+position = Vector2(-800, 0)
+size = Vector2(32, 1200)
+
+[node name="Right" parent="." unique_id=1428010448 instance=ExtResource("1_4usfe")]
+position = Vector2(800, 0)
+size = Vector2(32, 1200)
+
+[node name="Player" parent="." unique_id=1458187765 instance=ExtResource("2_64pol")]
+position = Vector2(0, 500)
+
+[node name="Wall" parent="." unique_id=486591738 instance=ExtResource("1_4usfe")]
+position = Vector2(342, 460)
+
+[node name="Wall2" parent="." unique_id=1486080738 instance=ExtResource("1_4usfe")]
+position = Vector2(205, 522)
+
+[node name="Wall3" parent="." unique_id=232040872 instance=ExtResource("1_4usfe")]
+position = Vector2(511, 400)
+
+[node name="StompButton" parent="." unique_id=620909624 instance=ExtResource("3_64pol")]
+position = Vector2(-274, 583)
+hold_time = 4.0
