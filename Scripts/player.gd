@@ -5,6 +5,7 @@ extends CharacterBody2D
 @export var crouch_speed := 120.0
 @export var jump_velocity := -500.0
 @export var gravity := 1200.0
+@export var character := "" # anes, adnane, abdelhamid or maram
 
 var crouching := false
 
@@ -14,10 +15,28 @@ var crouching := false
 var landed_at := -1000
 var facing := 1.0
 var held_box: CharacterBody2D = null
+var frames := {}
 
 func _ready() -> void:
 	# Give each player its own shape, so one crouching doesn't shrink both.
 	collision.shape = collision.shape.duplicate()
+	load_character()
+
+func load_character() -> void:
+	if character == "":
+		return
+	for pose in ["idle", "walk-a", "walk-b", "squat"]:
+		var path := "res://Sprites/%s-%s.png" % [character, pose]
+		if not ResourceLoader.exists(path):
+			push_warning("Missing picture: " + path)
+			frames.clear()
+			return
+		frames[pose] = load(path)
+	sprite.texture = frames["idle"]
+	sprite.scale = Vector2.ONE * 128.0 / frames["idle"].get_height()
+	sprite.position.y = -32.0 # keeps the feet on the floor
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	$ColorRect.hide()
 
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
@@ -48,7 +67,9 @@ func _physics_process(delta: float) -> void:
 		elif is_on_floor():
 			grab_box()
 	if held_box:
-		held_box.global_position = global_position + Vector2(0, -58)
+		held_box.global_position = global_position + Vector2(0, -120)
+
+	update_sprite()
 
 func set_crouch(value: bool) -> void:
 	if crouching == value:
@@ -58,12 +79,8 @@ func set_crouch(value: bool) -> void:
 	var offset := 32.0 - height / 2.0 # keeps the feet in place
 	(collision.shape as RectangleShape2D).size.y = height
 	collision.position.y = offset
-	sprite.scale.y = height / 128.0
-	sprite.position.y = offset
 	$ColorRect.offset_top = 32.0 - height
-	
-	
-	
+
 func grab_box() -> void:
 	for box in get_tree().get_nodes_in_group("boxes"):
 		# Groups span both worlds, so check the box is in this one.
@@ -86,3 +103,14 @@ func drop_box() -> void:
 		held_box.global_position = target
 		held_box.set_held(false)
 		held_box = null
+
+func update_sprite() -> void:
+	if frames.is_empty():
+		return
+	var pose := "idle"
+	if crouching:
+		pose = "squat"
+	elif velocity.x != 0 and is_on_floor():
+		pose = "walk-a" if Time.get_ticks_msec() / 150 % 2 == 0 else "walk-b"
+	sprite.texture = frames[pose]
+	sprite.flip_h = facing < 0

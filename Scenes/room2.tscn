@@ -65,6 +65,6 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_font_sizes/font_size = 40
 text = "You both reached the next floor!
-Press R to play this floor again"
+Press N to continue or R to replay"
 horizontal_alignment = 1
 vertical_alignment = 1

@@ -52,3 +52,4 @@ position = Vector2(-500, 560)
 
 [node name="Player" parent="." unique_id=1750821608 instance=ExtResource("2_64pol")]
 position = Vector2(-620, 552)
+character = "anes"
