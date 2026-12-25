@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://lexs14fydg3b"]
 
 [ext_resource type="PackedScene" path="res://Scenes/future2.tscn" id="1_bo1nx"]
-[ext_resource type="PackedScene" path="res://Scenes/past2.tscn" id="2_8gbba"]
+[ext_resource type="PackedScene" uid="uid://dakbuaf3iloyj" path="res://Scenes/past2.tscn" id="2_8gbba"]
 [ext_resource type="Script" uid="uid://cswujreb8x63d" path="res://Scripts/room2.gd" id="main"]
 
 [node name="Main" type="Control" unique_id=1496697899]

@@ -2,10 +2,10 @@
 
 [ext_resource type="PackedScene" uid="uid://d0yro7c43kteh" path="res://Scenes/wall.tscn" id="1_4usfe"]
 [ext_resource type="PackedScene" uid="uid://ckudr8chj1kgo" path="res://Scenes/player.tscn" id="2_64pol"]
+[ext_resource type="PackedScene" uid="uid://clvwnpurp57mh" path="res://Scenes/stomp_button.tscn" id="3_64pol"]
 [ext_resource type="PackedScene" uid="uid://c11uqyip5egpj" path="res://Scenes/box.tscn" id="box"]
 [ext_resource type="PackedScene" path="res://Scenes/exit_zone.tscn" id="exit"]
-[ext_resource type="Script" path="res://Scripts/tree.gd" id="tree"]
-[ext_resource type="PackedScene" uid="uid://clvwnpurp57mh" path="res://Scenes/stomp_button.tscn" id="3_64pol"]
+[ext_resource type="Script" uid="uid://dkn330tb8y63q" path="res://Scripts/tree.gd" id="tree"]
 
 [node name="Future" type="Node2D" unique_id=1810846420]
 
@@ -32,53 +32,23 @@ size = Vector2(32, 1200)
 position = Vector2(800, 0)
 size = Vector2(32, 1200)
 
-[node name="Ledge" parent="." instance=ExtResource("1_4usfe")]
+[node name="Ledge" parent="." unique_id=1300961395 instance=ExtResource("1_4usfe")]
 position = Vector2(345, 308)
 size = Vector2(410, 24)
 
-[node name="Tree" type="Node2D" parent="."]
+[node name="Tree" type="Node2D" parent="." unique_id=663491638]
 position = Vector2(0, 584)
 script = ExtResource("tree")
 
-[node name="StompButton" parent="." instance=ExtResource("3_64pol")]
+[node name="StompButton" parent="." unique_id=166168874 instance=ExtResource("3_64pol")]
 position = Vector2(270, 296)
 hold_time = 4.0
 
-[node name="Exit" parent="." instance=ExtResource("exit")]
+[node name="Exit" parent="." unique_id=655842899 instance=ExtResource("exit")]
 position = Vector2(490, 296)
 
-[node name="Box" parent="." instance=ExtResource("box")]
+[node name="Box" parent="." unique_id=1278217820 instance=ExtResource("box")]
 position = Vector2(-500, 560)
 
-[node name="Player" parent="." instance=ExtResource("2_64pol")]
+[node name="Player" parent="." unique_id=1750821608 instance=ExtResource("2_64pol")]
 position = Vector2(-620, 552)
-
-[node name="Title" type="Label" parent="."]
-offset_left = -700.0
-offset_top = 330.0
-offset_right = -380.0
-offset_bottom = 420.0
-theme_override_font_sizes/font_size = 20
-text = "FUTURE\nZQSD (or WASD) moves, E grabs"
-horizontal_alignment = 1
-autowrap_mode = 3
-
-[node name="Message" type="Label" parent="."]
-offset_left = -700.0
-offset_top = 220.0
-offset_right = -380.0
-offset_bottom = 300.0
-theme_override_font_sizes/font_size = 20
-text = "'Wait for the tree. Then jump on the button.'"
-horizontal_alignment = 1
-autowrap_mode = 3
-
-[node name="Restart" type="Label" parent="."]
-offset_left = -700.0
-offset_top = 430.0
-offset_right = -380.0
-offset_bottom = 520.0
-theme_override_font_sizes/font_size = 20
-text = "R restarts the room"
-horizontal_alignment = 1
-autowrap_mode = 3

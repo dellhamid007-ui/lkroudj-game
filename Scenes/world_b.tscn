@@ -3,10 +3,10 @@
 [ext_resource type="PackedScene" uid="uid://d0yro7c43kteh" path="res://Scenes/wall.tscn" id="1_3ivwy"]
 [ext_resource type="PackedScene" uid="uid://ckudr8chj1kgo" path="res://Scenes/player.tscn" id="2_350ig"]
 [ext_resource type="PackedScene" uid="uid://c11uqyip5egpj" path="res://Scenes/box.tscn" id="3_350ig"]
+[ext_resource type="Script" uid="uid://c76rk3aqf78jb" path="res://Scripts/door.gd" id="door"]
+[ext_resource type="PackedScene" path="res://Scenes/exit_zone.tscn" id="exit"]
 [ext_resource type="PackedScene" path="res://Scenes/seed.tscn" id="seed"]
 [ext_resource type="PackedScene" path="res://Scenes/soil.tscn" id="soil"]
-[ext_resource type="PackedScene" path="res://Scenes/exit_zone.tscn" id="exit"]
-[ext_resource type="Script" path="res://Scripts/door.gd" id="door"]
 
 [node name="Past" type="Node2D" unique_id=1810846420]
 
@@ -33,48 +33,28 @@ size = Vector2(32, 1200)
 position = Vector2(800, 0)
 size = Vector2(32, 1200)
 
-[node name="Shelf" parent="." instance=ExtResource("1_3ivwy")]
+[node name="Shelf" parent="." unique_id=848347131 instance=ExtResource("1_3ivwy")]
 position = Vector2(-340, 472)
 size = Vector2(140, 24)
 
-[node name="Door" parent="." instance=ExtResource("1_3ivwy")]
+[node name="Door" parent="." unique_id=1532065396 instance=ExtResource("1_3ivwy")]
 position = Vector2(350, 0)
 script = ExtResource("door")
 size = Vector2(32, 1168)
 color = Color(0.45, 0.25, 0.12, 1)
 
-[node name="Soil" parent="." instance=ExtResource("soil")]
+[node name="Soil" parent="." unique_id=337452139 instance=ExtResource("soil")]
 position = Vector2(0, 584)
 
-[node name="Exit" parent="." instance=ExtResource("exit")]
+[node name="Exit" parent="." unique_id=4735090 instance=ExtResource("exit")]
 position = Vector2(600, 584)
 
-[node name="Box" parent="." instance=ExtResource("3_350ig")]
+[node name="Box" parent="." unique_id=2040659643 instance=ExtResource("3_350ig")]
 position = Vector2(-500, 560)
 
-[node name="Seed" parent="." instance=ExtResource("seed")]
+[node name="Seed" parent="." unique_id=995602938 instance=ExtResource("seed")]
 position = Vector2(-340, 448)
 
-[node name="Player" parent="." instance=ExtResource("2_350ig")]
+[node name="Player" parent="." unique_id=1123147102 instance=ExtResource("2_350ig")]
 position = Vector2(-620, 552)
 input_prefix = "p2"
-
-[node name="Title" type="Label" parent="."]
-offset_left = -700.0
-offset_top = 330.0
-offset_right = -380.0
-offset_bottom = 420.0
-theme_override_font_sizes/font_size = 20
-text = "PAST\nArrows move, Down crouches, Enter grabs"
-horizontal_alignment = 1
-autowrap_mode = 3
-
-[node name="Message" type="Label" parent="."]
-offset_left = -700.0
-offset_top = 220.0
-offset_right = -380.0
-offset_bottom = 300.0
-theme_override_font_sizes/font_size = 20
-text = "'Plant what you find, so someone can climb it later.'"
-horizontal_alignment = 1
-autowrap_mode = 3

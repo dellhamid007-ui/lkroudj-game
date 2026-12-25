@@ -1,7 +1,5 @@
 extends Control
 
-# Links the past (right screen) with the future (left screen) and ends the room.
-
 @onready var past: Node2D = $HBoxContainer/Right/SubViewport/Past
 @onready var future: Node2D = $HBoxContainer/Left/SubViewport/Future
 @onready var win_screen: Control = $WinScreen
@@ -9,12 +7,19 @@ extends Control
 var won := false
 
 func _ready() -> void:
-	# Box: wherever the past player leaves it, the future player finds it.
 	past.get_node("Box").landed.connect(_on_past_box_landed)
-	# Seed: planted in the past, a tree in the future.
 	past.get_node("Soil").planted.connect(future.get_node("Tree").grow)
-	# Button in the future opens the door in the past.
 	future.get_node("StompButton").pressed_changed.connect(past.get_node("Door").set_open)
+	add_hint("FUTURE\nWait for your friend to plant the seed.\nUse the box to climb the tree.\nJump on the button. E grabs, R restarts.", 20)
+	add_hint("PAST\nStand on the box to reach the seed.\nPlant it in the brown soil.\nArrows move, Enter grabs.", 660)
+
+func add_hint(text: String, x: float) -> void:
+	var label := Label.new()
+	label.text = text
+	label.position = Vector2(x, 20)
+	label.add_theme_font_size_override("font_size", 20)
+	add_child(label)
+	move_child(label, win_screen.get_index())
 
 func _on_past_box_landed() -> void:
 	var future_box := future.get_node("Box")
