@@ -1,0 +1,70 @@
+[gd_scene format=3 uid="uid://b1aefwme3daw2"]
+
+[ext_resource type="PackedScene" uid="uid://d0yro7c43kteh" path="res://Scenes/wall.tscn" id="1_4usfe"]
+[ext_resource type="PackedScene" uid="uid://ckudr8chj1kgo" path="res://Scenes/player.tscn" id="2_64pol"]
+[ext_resource type="PackedScene" uid="uid://clvwnpurp57mh" path="res://Scenes/stomp_button.tscn" id="3_64pol"]
+[ext_resource type="Script" uid="uid://ct6fil6w0oaql" path="res://Scripts/clock_platform.gd" id="5_aiwfo"]
+[ext_resource type="PackedScene" path="res://Scenes/exit_zone.tscn" id="exit"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_q5xru"]
+size = Vector2(560, 16)
+
+[node name="Future" type="Node2D" unique_id=518670374]
+
+[node name="Background" type="ColorRect" parent="." unique_id=569054198]
+offset_left = -800.0
+offset_top = -600.0
+offset_right = 800.0
+offset_bottom = 600.0
+color = Color(0.57635814, 2.6471912e-07, 0.29041058, 1)
+
+[node name="Top" parent="." unique_id=971446299 instance=ExtResource("1_4usfe")]
+position = Vector2(0, -600)
+size = Vector2(1600, 32)
+
+[node name="Bottom" parent="." unique_id=1239752453 instance=ExtResource("1_4usfe")]
+position = Vector2(0, 600)
+size = Vector2(1600, 32)
+
+[node name="Left" parent="." unique_id=1790492582 instance=ExtResource("1_4usfe")]
+position = Vector2(-800, 0)
+size = Vector2(32, 1200)
+
+[node name="Right" parent="." unique_id=645650207 instance=ExtResource("1_4usfe")]
+position = Vector2(800, 0)
+size = Vector2(32, 1200)
+
+[node name="GroundLeft" parent="." unique_id=1685900757 instance=ExtResource("1_4usfe")]
+position = Vector2(-532, 492)
+size = Vector2(504, 184)
+
+[node name="GroundRight" parent="." unique_id=1246240870 instance=ExtResource("1_4usfe")]
+position = Vector2(532, 492)
+size = Vector2(504, 184)
+
+[node name="Ceiling" parent="." unique_id=2068155025 instance=ExtResource("1_4usfe")]
+position = Vector2(0, 128)
+size = Vector2(560, 400)
+
+[node name="StompButton" parent="." unique_id=1324344875 instance=ExtResource("3_64pol")]
+position = Vector2(420, 400)
+hold_time = 4.0
+
+[node name="Exit" parent="." unique_id=1278715008 instance=ExtResource("exit")]
+position = Vector2(640, 400)
+
+[node name="Player" parent="." unique_id=57891651 instance=ExtResource("2_64pol")]
+position = Vector2(-560, 368)
+
+[node name="ClockPlatform" type="AnimatableBody2D" parent="." unique_id=1649612412]
+position = Vector2(0, 568)
+script = ExtResource("5_aiwfo")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ClockPlatform" unique_id=1641548583]
+shape = SubResource("RectangleShape2D_q5xru")
+
+[node name="ColorRect" type="ColorRect" parent="ClockPlatform" unique_id=1431565778]
+offset_left = -280.0
+offset_top = -8.0
+offset_right = 280.0
+offset_bottom = 8.0

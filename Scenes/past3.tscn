@@ -1,0 +1,82 @@
+[gd_scene format=3 uid="uid://dlinb8r87dp1u"]
+
+[ext_resource type="PackedScene" uid="uid://d0yro7c43kteh" path="res://Scenes/wall.tscn" id="1_3ivwy"]
+[ext_resource type="PackedScene" uid="uid://ckudr8chj1kgo" path="res://Scenes/player.tscn" id="2_350ig"]
+[ext_resource type="Script" uid="uid://cnb67xuv16umt" path="res://Scripts/clock.gd" id="6_jkkbv"]
+[ext_resource type="Script" uid="uid://cavwgwe1xumam" path="res://Scripts/bridge.gd" id="bridge"]
+[ext_resource type="Script" uid="uid://c76rk3aqf78jb" path="res://Scripts/door.gd" id="door"]
+[ext_resource type="PackedScene" path="res://Scenes/exit_zone.tscn" id="exit"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_limdr"]
+size = Vector2(64, 64)
+
+[node name="Past" type="Node2D" unique_id=904900830]
+
+[node name="Background" type="ColorRect" parent="." unique_id=1874413304]
+offset_left = -800.0
+offset_top = -600.0
+offset_right = 800.0
+offset_bottom = 600.0
+color = Color(0.10670038, 0.37560025, 3.3691526e-07, 1)
+
+[node name="Top" parent="." unique_id=1578513064 instance=ExtResource("1_3ivwy")]
+position = Vector2(0, -600)
+size = Vector2(1600, 32)
+
+[node name="Bottom" parent="." unique_id=23508999 instance=ExtResource("1_3ivwy")]
+position = Vector2(0, 600)
+size = Vector2(1600, 32)
+
+[node name="Left" parent="." unique_id=631154795 instance=ExtResource("1_3ivwy")]
+position = Vector2(-800, 0)
+size = Vector2(32, 1200)
+
+[node name="Right" parent="." unique_id=395985535 instance=ExtResource("1_3ivwy")]
+position = Vector2(800, 0)
+size = Vector2(32, 1200)
+
+[node name="GroundLeft" parent="." unique_id=1946798203 instance=ExtResource("1_3ivwy")]
+position = Vector2(-532, 492)
+size = Vector2(504, 184)
+
+[node name="GroundRight" parent="." unique_id=1315448114 instance=ExtResource("1_3ivwy")]
+position = Vector2(532, 492)
+size = Vector2(504, 184)
+
+[node name="Ceiling" parent="." unique_id=1457422807 instance=ExtResource("1_3ivwy")]
+position = Vector2(0, 128)
+size = Vector2(560, 400)
+
+[node name="Bridge" type="Node2D" parent="." unique_id=237333499]
+position = Vector2(0, 400)
+script = ExtResource("bridge")
+
+[node name="Door" parent="." unique_id=1976378452 instance=ExtResource("1_3ivwy")]
+position = Vector2(480, -92)
+script = ExtResource("door")
+size = Vector2(32, 984)
+
+[node name="Exit" parent="." unique_id=1949219207 instance=ExtResource("exit")]
+position = Vector2(640, 400)
+
+[node name="Player" parent="." unique_id=1307069676 instance=ExtResource("2_350ig")]
+position = Vector2(-560, 368)
+input_prefix = "p2"
+
+[node name="Clock" type="Area2D" parent="." unique_id=1485378805]
+position = Vector2(-420, 368)
+script = ExtResource("6_jkkbv")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Clock" unique_id=1814378238]
+shape = SubResource("RectangleShape2D_limdr")
+
+[node name="ColorRect" type="ColorRect" parent="Clock" unique_id=1661420989]
+offset_left = -32.0
+offset_top = -32.0
+offset_right = 32.0
+offset_bottom = 32.0
+
+[node name="Hand" type="Line2D" parent="Clock" unique_id=1741993425]
+points = PackedVector2Array(0, 0, 0, -28)
+width = 4.0
+default_color = Color(0, 0, 0, 1)

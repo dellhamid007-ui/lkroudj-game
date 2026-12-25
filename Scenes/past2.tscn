@@ -1,61 +1,60 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dakbuaf3iloyj"]
 
 [ext_resource type="PackedScene" uid="uid://d0yro7c43kteh" path="res://Scenes/wall.tscn" id="1_3ivwy"]
 [ext_resource type="PackedScene" uid="uid://ckudr8chj1kgo" path="res://Scenes/player.tscn" id="2_350ig"]
+[ext_resource type="Script" uid="uid://cavwgwe1xumam" path="res://Scripts/bridge.gd" id="bridge"]
+[ext_resource type="Script" uid="uid://c76rk3aqf78jb" path="res://Scripts/door.gd" id="door"]
 [ext_resource type="PackedScene" path="res://Scenes/exit_zone.tscn" id="exit"]
-[ext_resource type="Script" path="res://Scripts/door.gd" id="door"]
 
-[ext_resource type="Script" path="res://Scripts/bridge.gd" id="bridge"]
+[node name="Past" type="Node2D" unique_id=252159536]
 
-[node name="Past" type="Node2D"]
-
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="ColorRect" parent="." unique_id=1295266986]
 offset_left = -800.0
 offset_top = -600.0
 offset_right = 800.0
 offset_bottom = 600.0
 color = Color(0.10670038, 0.37560025, 3.3691526e-07, 1)
 
-[node name="Top" parent="." instance=ExtResource("1_3ivwy")]
+[node name="Top" parent="." unique_id=1898245130 instance=ExtResource("1_3ivwy")]
 position = Vector2(0, -600)
 size = Vector2(1600, 32)
 
-[node name="Bottom" parent="." instance=ExtResource("1_3ivwy")]
+[node name="Bottom" parent="." unique_id=1379827518 instance=ExtResource("1_3ivwy")]
 position = Vector2(0, 600)
 size = Vector2(1600, 32)
 
-[node name="Left" parent="." instance=ExtResource("1_3ivwy")]
+[node name="Left" parent="." unique_id=1586531425 instance=ExtResource("1_3ivwy")]
 position = Vector2(-800, 0)
 size = Vector2(32, 1200)
 
-[node name="Right" parent="." instance=ExtResource("1_3ivwy")]
+[node name="Right" parent="." unique_id=463827481 instance=ExtResource("1_3ivwy")]
 position = Vector2(800, 0)
 size = Vector2(32, 1200)
 
-[node name="GroundLeft" parent="." instance=ExtResource("1_3ivwy")]
+[node name="GroundLeft" parent="." unique_id=1524883590 instance=ExtResource("1_3ivwy")]
 position = Vector2(-532, 492)
 size = Vector2(504, 184)
 
-[node name="GroundRight" parent="." instance=ExtResource("1_3ivwy")]
+[node name="GroundRight" parent="." unique_id=1116273653 instance=ExtResource("1_3ivwy")]
 position = Vector2(532, 492)
 size = Vector2(504, 184)
 
-[node name="Ceiling" parent="." instance=ExtResource("1_3ivwy")]
+[node name="Ceiling" parent="." unique_id=1254335865 instance=ExtResource("1_3ivwy")]
 position = Vector2(0, 128)
 size = Vector2(560, 400)
 
-[node name="Bridge" type="Node2D" parent="."]
+[node name="Bridge" type="Node2D" parent="." unique_id=328557735]
 position = Vector2(0, 400)
 script = ExtResource("bridge")
 
-[node name="Door" parent="." instance=ExtResource("1_3ivwy")]
+[node name="Door" parent="." unique_id=1219820758 instance=ExtResource("1_3ivwy")]
 position = Vector2(480, -92)
 script = ExtResource("door")
 size = Vector2(32, 984)
 
-[node name="Exit" parent="." instance=ExtResource("exit")]
+[node name="Exit" parent="." unique_id=793761033 instance=ExtResource("exit")]
 position = Vector2(640, 400)
 
-[node name="Player" parent="." instance=ExtResource("2_350ig")]
+[node name="Player" parent="." unique_id=1362735251 instance=ExtResource("2_350ig")]
 position = Vector2(-560, 368)
 input_prefix = "p2"
