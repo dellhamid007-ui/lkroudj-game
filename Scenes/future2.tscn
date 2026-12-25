@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://d0yro7c43kteh" path="res://Scenes/wall.tscn" id="1_4usfe"]
+[ext_resource type="PackedScene" uid="uid://ckudr8chj1kgo" path="res://Scenes/player.tscn" id="2_64pol"]
+[ext_resource type="PackedScene" path="res://Scenes/exit_zone.tscn" id="exit"]
+[ext_resource type="PackedScene" uid="uid://clvwnpurp57mh" path="res://Scenes/stomp_button.tscn" id="3_64pol"]
+
+[ext_resource type="Script" path="res://Scripts/bridge.gd" id="bridge"]
+
+[node name="Future" type="Node2D"]
+
+[node name="Background" type="ColorRect" parent="."]
+offset_left = -800.0
+offset_top = -600.0
+offset_right = 800.0
+offset_bottom = 600.0
+color = Color(0.57635814, 2.6471912e-07, 0.29041058, 1)
+
+[node name="Top" parent="." instance=ExtResource("1_4usfe")]
+position = Vector2(0, -600)
+size = Vector2(1600, 32)
+
+[node name="Bottom" parent="." instance=ExtResource("1_4usfe")]
+position = Vector2(0, 600)
+size = Vector2(1600, 32)
+
+[node name="Left" parent="." instance=ExtResource("1_4usfe")]
+position = Vector2(-800, 0)
+size = Vector2(32, 1200)
+
+[node name="Right" parent="." instance=ExtResource("1_4usfe")]
+position = Vector2(800, 0)
+size = Vector2(32, 1200)
+
+[node name="GroundLeft" parent="." instance=ExtResource("1_4usfe")]
+position = Vector2(-532, 492)
+size = Vector2(504, 184)
+
+[node name="GroundRight" parent="." instance=ExtResource("1_4usfe")]
+position = Vector2(532, 492)
+size = Vector2(504, 184)
+
+[node name="Ceiling" parent="." instance=ExtResource("1_4usfe")]
+position = Vector2(0, 128)
+size = Vector2(560, 400)
+
+[node name="Bridge" type="Node2D" parent="."]
+position = Vector2(0, 400)
+script = ExtResource("bridge")
+is_past = false
+
+[node name="StompButton" parent="." instance=ExtResource("3_64pol")]
+position = Vector2(420, 400)
+hold_time = 4.0
+
+[node name="Exit" parent="." instance=ExtResource("exit")]
+position = Vector2(640, 400)
+
+[node name="Player" parent="." instance=ExtResource("2_64pol")]
+position = Vector2(-560, 368)

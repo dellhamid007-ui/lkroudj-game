@@ -1,6 +1,8 @@
 @tool
 extends CharacterBody2D
 
+signal landed
+
 var held := false
 var landed_at := -1000
 
@@ -16,6 +18,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	if is_on_floor() and not was_on_floor:
 		landed_at = Time.get_ticks_msec()
+		landed.emit()
 
 func set_held(value: bool) -> void:
 	held = value
