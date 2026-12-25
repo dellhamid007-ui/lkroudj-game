@@ -78,7 +78,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		for player in index:
 			Game.picks[player] = Game.CHARACTERS[index[player]]
 		set_process_unhandled_input(false)
-		get_tree().change_scene_to_file.call_deferred("res://Scenes/main.tscn")
+		get_tree().change_scene_to_file.call_deferred("res://Scenes/cutscene.tscn")
 
 func refresh() -> void:
 	for i in cards.size():
