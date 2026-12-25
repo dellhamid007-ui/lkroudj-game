@@ -20,4 +20,6 @@ offset_bottom = 32.0
 shape = SubResource("RectangleShape2D_2ykys")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1471665506]
+limit_left = -816
+limit_right = 816
 limit_bottom = 616

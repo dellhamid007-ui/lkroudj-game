@@ -45,7 +45,7 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed(input_prefix + "_grab"):
 		if held_box:
 			drop_box()
-		else:
+		elif is_on_floor():
 			grab_box()
 	if held_box:
 		held_box.global_position = global_position + Vector2(0, -58)
@@ -60,6 +60,7 @@ func set_crouch(value: bool) -> void:
 	collision.position.y = offset
 	sprite.scale.y = height / 128.0
 	sprite.position.y = offset
+	$ColorRect.offset_top = 32.0 - height
 	
 	
 	
