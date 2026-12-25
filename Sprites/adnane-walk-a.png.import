@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bow8geggpu21o"
-path="res://.godot/imported/adnane-walk-b.png.png-a7df9a62336180b6678c3f04716565f4.ctex"
+uid="uid://b0otwbchfs2he"
+path="res://.godot/imported/adnane-walk-a.png-6bbe5d9457580b63473e32b2be297b9a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Sprites/adnane-walk-b.png.png"
-dest_files=["res://.godot/imported/adnane-walk-b.png.png-a7df9a62336180b6678c3f04716565f4.ctex"]
+source_file="res://Sprites/adnane-walk-a.png"
+dest_files=["res://.godot/imported/adnane-walk-a.png-6bbe5d9457580b63473e32b2be297b9a.ctex"]
 
 [params]
 

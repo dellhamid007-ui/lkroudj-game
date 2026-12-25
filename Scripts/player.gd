@@ -23,8 +23,7 @@ func _ready() -> void:
 	load_character()
 
 func load_character() -> void:
-	if character == "":
-		return
+	character = Game.picks[input_prefix]
 	for pose in ["idle", "walk-a", "walk-b", "squat"]:
 		var path := "res://Sprites/%s-%s.png" % [character, pose]
 		if not ResourceLoader.exists(path):
