@@ -1,0 +1,17 @@
+res://Scenes/box.tscn::153e7465d39eab685516512685f484dc::1798203244::res://.godot/exported/133200997/export-98dd502b0cf4910d339f68e971d6b4db-box.scn
+res://Scenes/exit_zone.tscn::5a2a0fb96f8dffc482fefdb8de54cca2::1798203244::res://.godot/exported/133200997/export-431d316ae3b0f515eaab2f78ae20528d-exit_zone.scn
+res://Scenes/future2.tscn::2e4916eb5635c1c5e8e64544dcedecf4::1798203244::res://.godot/exported/133200997/export-6dfc173ef541286ba2ffee54c14ae25b-future2.scn
+res://Scenes/future3.tscn::6bcbefd64da51d770f1a50b4553a37da::1798205252::res://.godot/exported/133200997/export-2aca2e75fef094cf168b53c8ee226c22-future3.scn
+res://Scenes/main.tscn::85664fd4a838eae63cfce0596fec037d::1798203244::res://.godot/exported/133200997/export-2ddd04d543d5858e7f20c9299a8b5096-main.scn
+res://Scenes/past2.tscn::3954f17ca32e2c74a56f3ede238b453f::1798205396::res://.godot/exported/133200997/export-34f517b80ffe1a5fae207efd65f6ab0f-past2.scn
+res://Scenes/past3.tscn::e9676596a873447eff194aa0c4eab8cd::1798204832::res://.godot/exported/133200997/export-74dad5e45ae317516f53191ab588fef7-past3.scn
+res://Scenes/player.tscn::c386bc723ded44383d1101e4c893628e::1798203244::res://.godot/exported/133200997/export-1753c997600d68ab5d20ae99fddb15c6-player.scn
+res://Scenes/ending.tscn::18c88cd02005c57cff07d4b50cbc630d::1798208412::res://.godot/exported/133200997/export-934d3302470c70ee61f80d5536329f5d-ending.scn
+res://Scenes/room3.tscn::f772dae91eea3426e145c5bd38073aca::1798209912::res://.godot/exported/133200997/export-bfd1ad5234c15c53fec28cd65a0d8cd9-room3.scn
+res://Scenes/room2.tscn::2045b9347291b0c88eda6cefaeb54550::1798208546::res://.godot/exported/133200997/export-65d96040808def5a14358eddc493d78d-room2.scn
+res://Scenes/seed.tscn::cb2c906f8cdbf287736494a5220a9060::1798203244::res://.godot/exported/133200997/export-eef36fe0b39f9789fe80ca6f1c8821ac-seed.scn
+res://Scenes/soil.tscn::f0f391a71dbfb4982d1f56ad33b56ec2::1798203244::res://.godot/exported/133200997/export-e6e62a7ef72bd2d0aa3892edc293a40a-soil.scn
+res://Scenes/stomp_button.tscn::24ec550899418ed07826d5c1136ed3ef::1798203244::res://.godot/exported/133200997/export-563d117a5c46525c4ec4424773e4f869-stomp_button.scn
+res://Scenes/wall.tscn::aa53611441ed694ee2f21e8acf714a5b::1798203244::res://.godot/exported/133200997/export-92ceb8feb24c01075fe57c4e6f261393-wall.scn
+res://Scenes/world_a.tscn::47602a35f6777b60940a7c5e05487571::1798209817::res://.godot/exported/133200997/export-cf47f6ab99a4eac72f04523bae9ebed0-world_a.scn
+res://Scenes/world_b.tscn::6f227238d575d33fe7ff7c76ec4cb311::1798209817::res://.godot/exported/133200997/export-b8496f2a0189bde69e40c1f7104bc236-world_b.scn
