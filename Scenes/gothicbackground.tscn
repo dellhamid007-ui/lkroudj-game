@@ -1,0 +1,131 @@
+[gd_scene format=3 uid="uid://x3bfsdprapjb"]
+
+[ext_resource type="Texture2D" uid="uid://4083x8lb11m5" path="res://Assets/back.png" id="1_t512u"]
+[ext_resource type="Texture2D" uid="uid://ys2asi5g7plk" path="res://Assets/far.png" id="2_u7chi"]
+[ext_resource type="Texture2D" uid="uid://c4u7e4kiolc6c" path="res://Assets/middle.png" id="3_oyh7h"]
+[ext_resource type="Texture2D" uid="uid://bvqw0etb0be13" path="res://Assets/near.png" id="4_jegmm"]
+[ext_resource type="Texture2D" uid="uid://den2gcg1kly78" path="res://Assets/torch-sheet.png" id="5_kbacl"]
+[ext_resource type="Texture2D" uid="uid://gfwme8b4g6h6" path="res://Assets/tileset.png" id="5_knrhs"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d6w74"]
+atlas = ExtResource("5_kbacl")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6fq3p"]
+atlas = ExtResource("5_kbacl")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6qvnp"]
+atlas = ExtResource("5_kbacl")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m33iv"]
+atlas = ExtResource("5_kbacl")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_2342b"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d6w74")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6fq3p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6qvnp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m33iv")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[node name="ScrollingScene" type="Node2D" unique_id=1989070496]
+
+[node name="BackLayer" type="Parallax2D" parent="." unique_id=1946018392]
+scroll_scale = Vector2(0.2, 0)
+repeat_size = Vector2(3746, 0)
+
+[node name="TextureRect" type="TextureRect" parent="BackLayer" unique_id=571545318]
+offset_right = 1280.0
+offset_bottom = 224.0
+scale = Vector2(3, 3)
+texture = ExtResource("1_t512u")
+stretch_mode = 1
+
+[node name="FarLayer" type="Parallax2D" parent="." unique_id=1115957793]
+scroll_scale = Vector2(0.4, 0)
+repeat_size = Vector2(1154, 0)
+repeat_times = 7
+
+[node name="TextureRect" type="TextureRect" parent="FarLayer" unique_id=1443436463]
+offset_right = 400.0
+offset_bottom = 224.0
+scale = Vector2(3, 3)
+texture = ExtResource("2_u7chi")
+stretch_mode = 1
+
+[node name="MiddleLayer" type="Parallax2D" parent="." unique_id=1199319368]
+scroll_scale = Vector2(0.6, 0)
+scroll_offset = Vector2(-1120, -8)
+repeat_size = Vector2(2157, 0)
+repeat_times = 5
+
+[node name="TextureRect" type="TextureRect" parent="MiddleLayer" unique_id=452561146]
+offset_right = 800.0
+offset_bottom = 224.0
+scale = Vector2(3, 3)
+texture = ExtResource("3_oyh7h")
+stretch_mode = 1
+
+[node name="Near" type="Parallax2D" parent="." unique_id=2138908459]
+scroll_scale = Vector2(0.85, 0.7)
+repeat_size = Vector2(2693, 0)
+repeat_times = 3
+
+[node name="TextureRect" type="TextureRect" parent="Near" unique_id=1420932758]
+offset_right = 928.0
+offset_bottom = 224.0
+scale = Vector2(3, 3)
+texture = ExtResource("4_jegmm")
+stretch_mode = 1
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Near/TextureRect" unique_id=887020560]
+position = Vector2(143, 112)
+sprite_frames = SubResource("SpriteFrames_2342b")
+autoplay = "default"
+frame_progress = 0.15900524
+
+[node name="AnimatedSprite2D2" type="AnimatedSprite2D" parent="Near/TextureRect" unique_id=1194546511]
+position = Vector2(369, 111)
+sprite_frames = SubResource("SpriteFrames_2342b")
+autoplay = "default"
+frame_progress = 0.41564086
+
+[node name="AnimatedSprite2D3" type="AnimatedSprite2D" parent="Near/TextureRect" unique_id=351472408]
+position = Vector2(591, 112)
+sprite_frames = SubResource("SpriteFrames_2342b")
+autoplay = "default"
+frame_progress = 0.41564086
+
+[node name="AnimatedSprite2D4" type="AnimatedSprite2D" parent="Near/TextureRect" unique_id=1331321191]
+position = Vector2(817, 110)
+sprite_frames = SubResource("SpriteFrames_2342b")
+autoplay = "default"
+frame_progress = 0.41564086
+
+[node name="Tileset" type="Parallax2D" parent="." unique_id=1727361767]
+scroll_scale = Vector2(1, 0)
+repeat_size = Vector2(2665, 0)
+repeat_times = 3
+
+[node name="TextureRect" type="TextureRect" parent="Tileset" unique_id=1982142466]
+offset_top = 560.0
+offset_right = 904.0
+offset_bottom = 602.0
+scale = Vector2(3, 3)
+texture = ExtResource("5_knrhs")
+stretch_mode = 1
