@@ -5,8 +5,11 @@ extends Control
 @onready var win_screen: Control = $WinScreen
 
 var won := false
+const Decor = preload("res://Scripts/room_decor.gd")
 
 func _ready() -> void:
+	Decor.apply(past, false)
+	Decor.apply(future, true)
 	past.get_node("Box").landed.connect(_on_past_box_landed)
 	past.get_node("Soil").planted.connect(future.get_node("Tree").grow)
 	future.get_node("StompButton").pressed_changed.connect(past.get_node("Door").set_open)

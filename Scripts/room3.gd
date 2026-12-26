@@ -1,5 +1,5 @@
 extends Control
-
+const Decor = preload("res://Scripts/room_decor.gd")
 @onready var past: Node2D = $HBoxContainer/Right/SubViewport/Past
 @onready var future: Node2D = $HBoxContainer/Left/SubViewport/Future
 @onready var win_screen: Control = $WinScreen
@@ -7,6 +7,8 @@ extends Control
 var won := false
 
 func _ready() -> void:
+	Decor.apply(past, false, 400.0)
+	Decor.apply(future, true, 400.0)
 	past.get_node("Clock").hour_changed.connect(future.get_node("ClockPlatform").set_hour)
 	future.get_node("StompButton").pressed_changed.connect(past.get_node("Door").set_open)
 	add_hint("FUTURE\nThe past clock moves your platform.\nTell your friend when to stop.\nJump on the button. R restarts.", 20)

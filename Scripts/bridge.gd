@@ -1,16 +1,16 @@
 extends Node2D
 
-# Five planks. Its position is the middle of the bridge, at deck height.
+# Seven planks. Its position is the middle of the bridge, at deck height.
 
 signal braced(index: int)
 
 @export var is_past := true
 
-const COUNT := 5
-const WIDTH := 112.0
-const ROTTEN := [1, 3]
+const COUNT := 7
+const WIDTH := 80.0
+const ROTTEN := [1, 4, 5]
 
-var braces := 2
+var braces := 3
 var fixed := []
 var shapes := []
 
@@ -47,11 +47,38 @@ func reinforce(i: int) -> void:
 	queue_redraw()
 
 func _draw() -> void:
+	var half := COUNT * WIDTH / 2
+	var rope := Color("b89a6a")
+	# Posts and a sagging rope behind the players.
+	for x in [-half, half]:
+		draw_rect(Rect2(x - 6, -54, 12, 72), Color("3b271c"))
+	var points := PackedVector2Array()
+	for i in 29:
+		var t := i / 28.0
+		points.append(Vector2(lerpf(-half, half, t), -48 + 30 * sin(PI * t)))
+	draw_polyline(points, rope, 3.0)
+	for i in range(2, 27, 4):
+		draw_line(points[i], Vector2(points[i].x, 0), rope, 2.0)
 	for i in COUNT:
-		var rect := Rect2(plank_x(i) - WIDTH / 2 + 3, 0, WIDTH - 6, 16)
-		if i in fixed:
-			draw_rect(rect, Color.GOLD)
-		elif is_past or not i in ROTTEN:
-			draw_rect(rect, Color.PERU)
-		else:
-			draw_rect(rect, Color(0.3, 0.2, 0.1, 0.5), false, 2.0)
+		var rect := Rect2(plank_x(i) - WIDTH / 2 + 2, 0, WIDTH - 4, 16)
+		if not is_past and i in ROTTEN and not i in fixed:
+			broken_plank(rect)
+			continue
+		draw_rect(rect, Color("7a5234"))
+		draw_rect(Rect2(rect.position, Vector2(rect.size.x, 4)), Color("9a6c45"))
+		draw_line(rect.position + Vector2(8, 10), rect.position + Vector2(rect.size.x - 14, 10), Color("5a3a24"), 2.0)
+		for x in [6.0, rect.size.x - 6]:
+			draw_circle(rect.position + Vector2(x, 8), 2.5, Color("23191a"))
+		if i in fixed: # iron straps
+			for x in [16.0, rect.size.x - 24]:
+				draw_rect(Rect2(rect.position + Vector2(x, -2), Vector2(8, 22)), Color("8d949e"))
+
+# Two splintered stubs hanging over the pit (future only).
+func broken_plank(rect: Rect2) -> void:
+	var wood := Color(0.27, 0.18, 0.13, 0.85)
+	var left := rect.position
+	var right := Vector2(rect.end.x, rect.position.y)
+	draw_colored_polygon(PackedVector2Array([left, left + Vector2(24, 4), left + Vector2(14, 9),
+		left + Vector2(20, 22), left + Vector2(0, 16)]), wood)
+	draw_colored_polygon(PackedVector2Array([right, right + Vector2(-18, 7), right + Vector2(-10, 12),
+		right + Vector2(-22, 26), right + Vector2(0, 16)]), wood)
