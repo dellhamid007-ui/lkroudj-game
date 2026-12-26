@@ -33,8 +33,17 @@ func set_state(value: bool) -> void:
 	is_pressed = value
 	queue_redraw()
 	pressed_changed.emit(value)
+	if value:
+		get_tree().call_group("exits", "open") # both exit doors, past and future
 
+# A stone pressure plate with a light in the middle.
 func _draw() -> void:
-	var height := 4.0 if is_pressed else 12.0
-	var color := Color.GREEN if is_pressed else Color.RED
-	draw_rect(Rect2(-32, -height, 64, height), color)
+	var height := 5.0 if is_pressed else 13.0
+	var light := Color("6dffb0") if is_pressed else Color("ff7a45")
+	draw_colored_polygon(PackedVector2Array([Vector2(-46, 0), Vector2(-38, -6), Vector2(38, -6), Vector2(46, 0)]), Color("2b2731"))
+	draw_rect(Rect2(-32, -height, 64, height), Color("77707a"))
+	draw_rect(Rect2(-32, -height, 64, 3), Color("a39ba6"))
+	for x in [-26.0, 26.0]:
+		draw_circle(Vector2(x, -height / 2), 2.0, Color("2b2731"))
+	draw_rect(Rect2(-12, -height - 2, 24, 4), light)
+	draw_circle(Vector2(0, -height), 14.0, Color(light, 0.2))

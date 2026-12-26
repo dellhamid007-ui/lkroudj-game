@@ -34,7 +34,7 @@ position = Vector2(800, 0)
 size = Vector2(32, 1200)
 
 [node name="Shelf" parent="." unique_id=848347131 instance=ExtResource("1_3ivwy")]
-position = Vector2(-340, 472)
+position = Vector2(220, 462)
 size = Vector2(140, 24)
 
 [node name="Door" parent="." unique_id=1532065396 instance=ExtResource("1_3ivwy")]
@@ -50,11 +50,11 @@ position = Vector2(0, 584)
 position = Vector2(600, 584)
 
 [node name="Box" parent="." unique_id=2040659643 instance=ExtResource("3_350ig")]
-position = Vector2(-500, 560)
+position = Vector2(-740, 560)
 
 [node name="Seed" parent="." unique_id=995602938 instance=ExtResource("seed")]
-position = Vector2(-340, 448)
+position = Vector2(220, 438)
 
 [node name="Player" parent="." unique_id=1123147102 instance=ExtResource("2_350ig")]
-position = Vector2(-620, 552)
+position = Vector2(-420, 552)
 input_prefix = "p2"

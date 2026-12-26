@@ -7,6 +7,11 @@ extends CharacterBody2D
 @export var gravity := 1200.0
 @export var character := "" # anes, adnane, abdelhamid or maram
 
+# The hitbox and the drawn character use the same sizes.
+const WIDTH := 48.0
+const HEIGHT := 92.0
+const CROUCH_HEIGHT := 64.0
+
 var crouching := false
 
 @onready var sprite: Sprite2D = $Sprite2D
@@ -20,6 +25,13 @@ var frames := {}
 func _ready() -> void:
 	# Give each player its own shape, so one crouching doesn't shrink both.
 	collision.shape = collision.shape.duplicate()
+	var shape := collision.shape as RectangleShape2D
+	position.y -= (HEIGHT - shape.size.y) / 2.0 # keeps the feet where the level put them
+	shape.size = Vector2(WIDTH, HEIGHT)
+	$ColorRect.offset_left = -WIDTH / 2.0
+	$ColorRect.offset_right = WIDTH / 2.0
+	$ColorRect.offset_top = -HEIGHT / 2.0
+	$ColorRect.offset_bottom = HEIGHT / 2.0
 	load_character()
 
 func load_character() -> void:
@@ -32,8 +44,11 @@ func load_character() -> void:
 			return
 		frames[pose] = load(path)
 	sprite.texture = frames["idle"]
-	sprite.scale = Vector2.ONE * 128.0 / frames["idle"].get_height()
-	sprite.position.y = -32.0 # keeps the feet on the floor
+	# Scale by the drawn character, not the picture: some have empty space on top.
+	var drawn: int = frames["idle"].get_image().get_used_rect().size.y
+	sprite.scale = Vector2.ONE * HEIGHT / drawn
+	# The feet are at the bottom of the picture: put them at the bottom of the hitbox.
+	sprite.position.y = HEIGHT / 2.0 - frames["idle"].get_height() * sprite.scale.y / 2.0
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	$ColorRect.hide()
 
@@ -44,7 +59,7 @@ func _physics_process(delta: float) -> void:
 	var wants_crouch := Input.is_action_pressed(input_prefix + "_crouch")
 	if wants_crouch and is_on_floor():
 		set_crouch(true)
-	elif not wants_crouch and crouching and not test_move(global_transform, Vector2(0, -32)):
+	elif not wants_crouch and crouching and not test_move(global_transform, Vector2(0, CROUCH_HEIGHT - HEIGHT)):
 		set_crouch(false) # only stand up if there is headroom
 
 	if Input.is_action_just_pressed(input_prefix + "_jump") and is_on_floor() and not crouching:
@@ -66,7 +81,7 @@ func _physics_process(delta: float) -> void:
 		elif is_on_floor():
 			grab_box()
 	if held_box:
-		held_box.global_position = global_position + Vector2(0, -120)
+		held_box.global_position = global_position + Vector2(0, -72)
 
 	update_sprite()
 
@@ -74,11 +89,11 @@ func set_crouch(value: bool) -> void:
 	if crouching == value:
 		return
 	crouching = value
-	var height := 32.0 if value else 64.0
-	var offset := 32.0 - height / 2.0 # keeps the feet in place
+	var height := CROUCH_HEIGHT if value else HEIGHT
+	var offset := (HEIGHT - height) / 2.0 # keeps the feet in place
 	(collision.shape as RectangleShape2D).size.y = height
 	collision.position.y = offset
-	$ColorRect.offset_top = 32.0 - height
+	$ColorRect.offset_top = HEIGHT / 2.0 - height
 
 func grab_box() -> void:
 	for box in get_tree().get_nodes_in_group("boxes"):
@@ -86,7 +101,9 @@ func grab_box() -> void:
 		if box.get_world_2d() != get_world_2d() or box.held:
 			continue
 		var offset: Vector2 = box.global_position - global_position
-		if absf(offset.x) < 72 and absf(offset.y) < 24:
+		# Height of the object above the player's feet: anything the body can touch.
+		var above_feet := HEIGHT / 2.0 - offset.y
+		if absf(offset.x) < 100 and above_feet > -8 and above_feet < 100:
 			held_box = box
 			box.set_held(true)
 			return

@@ -48,8 +48,8 @@ hold_time = 4.0
 position = Vector2(490, 296)
 
 [node name="Box" parent="." unique_id=1278217820 instance=ExtResource("box")]
-position = Vector2(-500, 560)
+position = Vector2(-740, 560)
 
 [node name="Player" parent="." unique_id=1750821608 instance=ExtResource("2_64pol")]
-position = Vector2(-620, 552)
+position = Vector2(-420, 552)
 character = "anes"
