@@ -3,8 +3,6 @@ extends CharacterBody2D
 
 signal landed
 
-const CRATE := preload("res://Sprites/castle/other_and_decorative.png")
-
 var held := false
 var landed_at := -1000
 
@@ -27,7 +25,5 @@ func set_held(value: bool) -> void:
 	velocity = Vector2.ZERO
 	$CollisionShape2D.set_deferred("disabled", value)
 
-# The castle pack's iron-bound crate.
 func _draw() -> void:
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	draw_texture_rect_region(CRATE, Rect2(-24, -24, 48, 48), Rect2(209, 113, 14, 15), Color(1.5, 1.3, 1.15))
+	draw_rect(Rect2(-24, -24, 48, 48), Color.SANDY_BROWN)

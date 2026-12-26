@@ -59,7 +59,7 @@ position = Vector2(-560, 368)
 input_prefix = "p2"
 
 [node name="Clock" type="Area2D" parent="." unique_id=1485378805]
-position = Vector2(340, 368)
+position = Vector2(-420, 368)
 script = ExtResource("6_jkkbv")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Clock" unique_id=1814378238]

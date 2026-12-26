@@ -50,7 +50,7 @@ script = ExtResource("bridge")
 is_past = false
 
 [node name="StompButton" parent="." instance=ExtResource("3_64pol")]
-position = Vector2(730, 400)
+position = Vector2(420, 400)
 hold_time = 4.0
 
 [node name="Exit" parent="." instance=ExtResource("exit")]

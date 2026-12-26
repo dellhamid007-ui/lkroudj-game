@@ -5,18 +5,21 @@ extends Control
 @onready var win_screen: Control = $WinScreen
 
 var won := false
-const Decor = preload("res://Scripts/room_decor.gd")
-const Hints = preload("res://Scripts/hints.gd")
 
 func _ready() -> void:
-	Decor.apply(past, false)
-	Decor.apply(future, true)
 	past.get_node("Box").landed.connect(_on_past_box_landed)
 	past.get_node("Soil").planted.connect(future.get_node("Tree").grow)
 	future.get_node("StompButton").pressed_changed.connect(past.get_node("Door").set_open)
-	# Each page holds the other player's clue. P1 is the future, P2 the past.
-	Hints.add(future, 420, 584, "The acorn sleeps high, far to the right of where you woke.\nYour crate waits far to the left. Give the acorn to the brown earth.")
-	Hints.add(past, -200, 584, "Wait for the tree. Your crate is far to the left, bring it.\nClimb, then jump hard on the stone plate up high.")
+	add_hint("FUTURE\nWait for your friend to plant the seed.\nUse the box to climb the tree.\nJump on the button. E grabs, R restarts.", 20)
+	add_hint("PAST\nStand on the box to reach the seed.\nPlant it in the brown soil.\nArrows move, Enter grabs.", 660)
+
+func add_hint(text: String, x: float) -> void:
+	var label := Label.new()
+	label.text = text
+	label.position = Vector2(x, 20)
+	label.add_theme_font_size_override("font_size", 20)
+	add_child(label)
+	move_child(label, win_screen.get_index())
 
 func _on_past_box_landed() -> void:
 	var future_box := future.get_node("Box")

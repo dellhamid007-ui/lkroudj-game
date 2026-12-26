@@ -47,7 +47,7 @@ position = Vector2(0, 128)
 size = Vector2(560, 400)
 
 [node name="StompButton" parent="." unique_id=1324344875 instance=ExtResource("3_64pol")]
-position = Vector2(730, 400)
+position = Vector2(420, 400)
 hold_time = 4.0
 
 [node name="Exit" parent="." unique_id=1278715008 instance=ExtResource("exit")]
