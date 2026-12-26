@@ -47,6 +47,7 @@ func collect() -> void:
 	words.size.x = 300
 	words.z_index = 10
 	add_child(words)
+	words.visible = not Countdown.running()
 	var tween := create_tween()
 	tween.tween_property(words, "position:y", -180.0, 2.0)
 	tween.tween_callback(queue_free)

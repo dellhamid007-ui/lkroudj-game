@@ -9,6 +9,9 @@ const ART := "res://Sprites/cutscene/"
 const TOWER_X := 1000.0
 const TOWER_BASE := 500.0
 const CLOCK := Vector2(TOWER_X, 302) # centre of the clock face
+# Wide browser windows show more than 1280x720, so the scenery goes further.
+const WIDE := 2560.0
+const TALL := 1440.0
 
 var world := Node2D.new() # everything the camera zooms
 var time := 0.0
@@ -76,11 +79,11 @@ func build_sky() -> void:
 	var sky := TextureRect.new()
 	sky.texture = texture
 	sky.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	sky.size = Vector2(1280, 720)
+	sky.size = Vector2(WIDE, 720)
 	world.add_child(sky)
 
-	for i in 90:
-		var star := circle(Vector2(rng.randf_range(0, 1280), rng.randf_range(0, 330)),
+	for i in 180:
+		var star := circle(Vector2(rng.randf_range(0, WIDE), rng.randf_range(0, 330)),
 			rng.randf_range(0.8, 2.2), Color("fff6d8"))
 		stars.append(star)
 
@@ -92,7 +95,7 @@ func build_sky() -> void:
 # A row of pine trees, one shape each.
 func forest(base: float, low: float, high: float, color: Color, gap := Vector2.ZERO) -> void:
 	var x := -30.0
-	while x < 1320.0:
+	while x < WIDE + 40.0:
 		var h := rng.randf_range(low, high)
 		var w := h * 0.42
 		var points := PackedVector2Array([Vector2(x, base - h)])
@@ -107,8 +110,8 @@ func forest(base: float, low: float, high: float, color: Color, gap := Vector2.Z
 		if x + w / 2 < gap.x or x - w / 2 > gap.y:
 			polygon(points, color)
 		x += rng.randf_range(w * 0.45, w * 0.8)
-	polygon(PackedVector2Array([Vector2(0, base - 8), Vector2(1280, base - 8),
-		Vector2(1280, 720), Vector2(0, 720)]), color)
+	polygon(PackedVector2Array([Vector2(0, base - 8), Vector2(WIDE, base - 8),
+		Vector2(WIDE, TALL), Vector2(0, TALL)]), color)
 
 # A box centred on the tower, so both sides are always the same.
 func block(top: float, bottom: float, width: float, color: Color) -> void:
@@ -171,12 +174,12 @@ func build_tower_and_forest() -> void:
 func build_ground() -> void:
 	var night := Color(0.55, 0.62, 0.85)
 	var tiles: Texture2D = load(ART + "tilesetgrass.png")
-	for i in 21:
-		for row in 2:
+	for i in int(WIDE / 64) + 1:
+		for row in 14:
 			var tile := sprite(tiles)
 			tile.centered = false
 			tile.region_enabled = true
-			tile.region_rect = Rect2(32, 32 * row, 32, 32)
+			tile.region_rect = Rect2(32, 32 * mini(row, 1), 32, 32)
 			tile.scale = Vector2.ONE * 2
 			tile.position = Vector2(i * 64, 596 + row * 64)
 			tile.modulate = night
@@ -188,16 +191,16 @@ func build_ground() -> void:
 		stand("bush", Vector2(x, 608), 3.0, Rect2(Vector2.ZERO, load(ART + "bush.png").get_size()), night)
 	stand("kitty", Vector2(850, 640), 3.0, Rect2(0, 32, 32, 22))
 
-	for i in 260:
+	for i in 520:
 		var blade := Line2D.new()
-		blade.position = Vector2(rng.randf_range(0, 1280), rng.randf_range(604, 725))
+		blade.position = Vector2(rng.randf_range(0, WIDE), rng.randf_range(604, 725))
 		blade.points = PackedVector2Array([Vector2.ZERO, Vector2(0, -rng.randf_range(8, 20))])
 		blade.width = 3.0
 		blade.default_color = Color("2f6b4f").lerp(Color("67a86a"), rng.randf())
 		world.add_child(blade)
 		blades.append(blade)
-	for i in 45: # flowers
-		circle(Vector2(rng.randf_range(0, 1280), rng.randf_range(615, 715)), 3.0,
+	for i in 90: # flowers
+		circle(Vector2(rng.randf_range(0, WIDE), rng.randf_range(615, 715)), 3.0,
 			[Color("ffd6e8"), Color("fff0a8"), Color("b9d8ff")][i % 3])
 
 # ---------- people ----------

@@ -108,12 +108,12 @@ func build_room() -> void:
 	solid(Rect2(-40, -600, 40, 1200))
 	solid(Rect2(ROOM_WIDTH, -600, 40, 1200))
 
-	# Crates to climb: a low step, then a higher one, then the shelf.
-	# Each step is 80 px (the players can jump about 100).
-	var crates := [Vector2(1440, 1), Vector2(1536, 1), Vector2(1680, 1), Vector2(1776, 1), Vector2(1680, 2), Vector2(1776, 2)]
-	for place in crates:
-		var crate := picture("crate", Vector2(place.x, FLOOR_Y - 80 * place.y), Vector2(96.0 / 37, 80.0 / 29), Rect2(5, 9, 37, 29))
-		crate.modulate = Color(2.3, 1.75, 1.3)
+	# Stone ledges on brass clock gears: a low step, then a higher one, then the shelf.
+	for step in [Rect2(1440, FLOOR_Y - 80, 192, 80), Rect2(1680, FLOOR_Y - 160, 192, 160)]:
+		var ledge := preload("res://Scripts/gear_step.gd").new()
+		ledge.position = step.position
+		ledge.height = step.size.y
+		add_child(ledge)
 	solid(Rect2(1440, FLOOR_Y - 80, 192, 80), true)
 	solid(Rect2(1680, FLOOR_Y - 160, 192, 160), true)
 	solid(Rect2(1920, SHELF_Y, 280, 24), true) # the shelf is painted on the wall picture
@@ -309,7 +309,7 @@ func keep_together() -> void:
 		player.position.x = clampf(player.position.x, camera.position.x - 610.0, camera.position.x + 610.0)
 
 func can_take(player: CharacterBody2D) -> bool:
-	return carrier == null and player.position.distance_to(HAND_START) < 90.0
+	return loose_hand.visible and carrier == null and player.position.distance_to(HAND_START) < 90.0
 
 func can_place(player: CharacterBody2D) -> bool:
 	return carrier == player and player.is_on_floor() and absf(player.position.x - CLOCK.x) < 110.0

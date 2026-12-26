@@ -3,8 +3,8 @@ extends RefCounted
 # reflections, procedural instancing, emissive bloom and volumetric light.
 # Game calls dress() for each new scene. Visual only: no collisions change.
 
-const POST := preload("res://Shaders/post.gdshader")
-const REFLECTION := preload("res://Shaders/reflection.gdshader")
+const POST := preload("res://shaders/post.gdshader")
+const REFLECTION := preload("res://shaders/reflection.gdshader")
 const MIRROR := preload("res://Scripts/reflection.gd")
 # Pictures that get a normal and specular map, so torches shade their relief.
 const SURFACES := ["main_lev_build", "other_and_decorative", "wall", "crate", "barrel", "sack", "tilesetgrass", "tower"]

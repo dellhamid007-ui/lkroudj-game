@@ -13,6 +13,7 @@ const BUTTON := preload("res://Scenes/stomp_button.tscn")
 
 const FLOOR_Y := 600.0
 const STEP_Y := 520.0
+const STAND_HEIGHT := 46.0 # from a player's centre down to their feet
 const PLATES := [260.0, 1020.0]   # x of the plate for player 1, player 2
 const DOOR_X := 640.0
 const SPAWNS := [480.0, 800.0]
@@ -29,6 +30,8 @@ var objective: Label
 var side_names: Array[Label] = []
 var dialogue := Dialogue.new()
 var friends: Array[Sprite2D] = []
+var exit_door: Node
+var split: Array[Node] = [] # the two plate steps, gone once the room is whole
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -49,12 +52,14 @@ func _ready() -> void:
 	solid(Rect2(1280, -600, 40, 1200))
 
 	for i in 2:
+		var before := get_child_count()
 		brick(Rect2(PLATES[i] - 80, STEP_Y, 160, FLOOR_Y - STEP_Y))
 		solid(Rect2(PLATES[i] - 80, STEP_Y, 160, FLOOR_Y - STEP_Y), true)
 		var button := BUTTON.instantiate()
 		button.position = Vector2(PLATES[i], STEP_Y)
 		button.hold_time = 0.6
 		add_child(button)
+		split.append_array(get_children().slice(before))
 
 	rift = block(Rect2(637, -400, 6, 1500), Color.WHITE)
 	rift_shape = solid(Rect2(637, -600, 6, 1200))
@@ -77,6 +82,21 @@ func _ready() -> void:
 	add_child(camera)
 	add_child(dialogue)
 	dialogue.finished.connect(finish)
+	if Game.reunited: # back from searching: the split stays closed
+		come_back.call_deferred()
+
+func come_back() -> void:
+	if Game.eggs.size() >= Game.EGG_COUNT:
+		reunite() # the friends appear
+		return
+	rift.hide()
+	merge_room(0.0)
+	rift_shape.set_deferred("disabled", true)
+	for half in halves:
+		half.modulate = Color(1.2, 1.05, 0.85)
+	for side in side_names:
+		side.hide()
+	finish()
 
 # ---------- building ----------
 
@@ -111,6 +131,36 @@ func text(words: String, size: int, pos: Vector2, width: float) -> Label:
 	add_child(label)
 	return label
 
+# One single room: one wall with the great clock in the middle, no steps.
+func merge_room(seconds: float) -> void:
+	for node in split:
+		if node is StaticBody2D:
+			node.get_child(0).set_deferred("disabled", true)
+		node.queue_free()
+	split.clear()
+	# The steps are gone, so bring both players down to the ground.
+	for player in players:
+		create_tween().tween_property(player, "position:y", FLOOR_Y - STAND_HEIGHT, 0.35) \
+				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	for side in side_names:
+		side.hide()
+	var whole := Node2D.new()
+	add_child(whole)
+	move_child(whole, halves[1].get_index() + 1) # behind the torches and players
+	var wall := Decor.picture(whole, "wall", Vector2.ZERO, Vector2(4, 4))
+	wall.region_enabled = true
+	wall.region_rect = Rect2(75, 0, 320, 180)
+	Decor.picture(whole, "clock_empty", Vector2(448, 78), Vector2(8, 8))
+	var hand := Sprite2D.new()
+	hand.texture = load("res://Sprites/tower/minute_hand.png")
+	hand.position = Vector2(640, 270)
+	hand.scale = Vector2.ONE * 3.4
+	whole.add_child(hand)
+	hand.create_tween().set_loops().tween_property(hand, "rotation", TAU, 8.0).from(0.0)
+	if seconds > 0:
+		whole.modulate.a = 0.0
+		create_tween().tween_property(whole, "modulate:a", 1.0, seconds)
+
 # ---------- running ----------
 
 func on_plate(i: int) -> bool:
@@ -120,8 +170,12 @@ func on_plate(i: int) -> bool:
 
 func _physics_process(_delta: float) -> void:
 	if state == State.LEAVING:
+		if friends.is_empty() and Game.eggs.size() >= Game.EGG_COUNT:
+			reunite() # the last secret was up here
+			return
 		if at_door(0) and at_door(1):
 			state = State.DONE
+			Game.ending = 2 if Game.eggs.size() >= Game.EGG_COUNT else 1
 			Game.go("res://Scenes/ending.tscn", "TOGETHER" if Game.ending == 2 else "OUTSIDE")
 		return
 	if state != State.PLAYING:
@@ -140,6 +194,9 @@ func at_door(i: int) -> bool:
 
 func reunite() -> void:
 	state = State.REUNITING
+	Game.reunited = true
+	if Game.eggs.size() >= Game.EGG_COUNT:
+		Countdown.stop() # found them all in time
 	objective.text = ""
 	for side in side_names:
 		side.hide()
@@ -156,9 +213,8 @@ func reunite() -> void:
 
 	# The split closes, both times take the same colour, the friends return.
 	var tween := create_tween().set_parallel()
-	tween.tween_property(rift, "scale:x", 40.0, 0.6)
-	tween.tween_property(rift, "position:x", 520.0, 0.6)
-	tween.tween_property(rift, "modulate:a", 0.0, 1.2).set_delay(0.6)
+	tween.tween_property(rift, "modulate:a", 0.0, 0.3)
+	merge_room(1.5)
 	for half in halves:
 		tween.tween_property(half, "modulate", Color(1.2, 1.05, 0.85), 1.5)
 	if Game.ending == 2:
@@ -188,21 +244,25 @@ func reunite() -> void:
 		dialogue.play([
 			[Game.picks["p1"], "We're back in the same time... but they're not here.", false],
 			[Game.picks["p2"], "Maybe we missed something on the way up.", true],
-			[Game.picks["p1"], "The tower is closing. We have to go.", false],
+			[Game.picks["p1"], "The tower is about to explode! Search through the secret doors, or leave now.", false],
 		])
 
 # After the talk the door opens and the players walk out themselves.
 func finish() -> void:
 	state = State.LEAVING
-	var door := EXIT.instantiate()
-	door.position = Vector2(DOOR_X, FLOOR_Y)
-	add_child(door)
-	move_child(door, players[0].get_index()) # behind the players
-	door.open()
+	if exit_door == null:
+		exit_door = EXIT.instantiate()
+		exit_door.position = Vector2(DOOR_X, FLOOR_Y)
+		add_child(exit_door)
+		move_child(exit_door, players[0].get_index()) # behind the players
+		exit_door.open()
 	for player in players:
 		player.set_physics_process(true)
 	objective.text = "Walk through the door together."
 	objective.show()
+	if Game.eggs.size() < Game.EGG_COUNT:
+		Countdown.start() # does nothing if it is already running
+		objective.text = "Leave together, or search through a secret door."
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo):

@@ -13,6 +13,7 @@ var changing := false
 
 const EGG_COUNT := 5
 var eggs := {} # ids of the secrets found in this run
+var reunited := false # the last level was already solved
 
 func _ready() -> void:
 	# Give every scene the same visual style as soon as it has been built.
