@@ -3,8 +3,9 @@ extends Node2D
 # Opening cutscene: the two chosen friends talk outside the clock tower, then walk in.
 # Advance the dialogue with E or Enter. Escape skips the whole scene.
 
-const NEXT_SCENE := "res://Scenes/main.tscn"
-const FONT := preload("res://Fonts/PixelifySans.ttf")
+const NEXT_SCENE := "res://Scenes/tower.tscn"
+const Dialogue := preload("res://Scripts/dialogue.gd")
+const STEP_SOUND := preload("res://Sounds/footstep_grass.mp3")
 const ART := "res://Sprites/cutscene/"
 
 const GROUND_Y := 600.0
@@ -12,7 +13,7 @@ const TOWER_FRAME := 0       # 0 = facing the screen
 const TOWER_SCALE := 5.0
 const DOOR_X := 1080.0      # where the players vanish
 const WALK_SPEED := 170.0
-const LETTERS_PER_SECOND := 40.0
+const STEP_EVERY := 0.32     # seconds between footstep sounds
 
 # [speaker, line]. 0 = first player, 1 = second. {a} {b} are the missing friends.
 const LINES := [
@@ -29,15 +30,11 @@ var clouds: Array[Sprite2D] = []
 var names: Array[String] = []
 var missing: Array[String] = []
 
-var box: PanelContainer
-var portrait: TextureRect
-var name_label: Label
-var text_label: Label
-var hint: Label
+var dialogue := Dialogue.new()
+var steps := AudioStreamPlayer.new()
+var step_wait := 0.0
 var fade: ColorRect
 
-var line := -1
-var typed := 0.0
 var walking := false
 var leaving := false
 
@@ -51,8 +48,12 @@ func _ready() -> void:
 
 	build_background()
 	build_actors()
-	build_dialogue()
-	fade_to(0.0, 1.2).finished.connect(next_line)
+	add_child(dialogue)
+	dialogue.finished.connect(func(): walking = true)
+	steps.stream = STEP_SOUND
+	add_child(steps)
+	fade = Dialogue.make_fade(self)
+	fade_to(0.0, 1.2).finished.connect(start_dialogue)
 
 # ---------- scenery ----------
 
@@ -138,99 +139,12 @@ func build_actors() -> void:
 
 # ---------- dialogue ----------
 
-func panel_style(fill: Color, border: Color) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = fill
-	style.border_color = border
-	style.set_border_width_all(4)
-	style.set_corner_radius_all(10)
-	style.set_content_margin_all(16)
-	style.shadow_color = Color(0, 0, 0, 0.35)
-	style.shadow_size = 8
-	return style
-
-func make_label(font_size: int, color: Color) -> Label:
-	var label := Label.new()
-	label.add_theme_font_override("font", FONT)
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_color", color)
-	return label
-
-func build_dialogue() -> void:
-	var layer := CanvasLayer.new()
-	add_child(layer)
-
-	box = PanelContainer.new()
-	box.add_theme_stylebox_override("panel", panel_style(Color("1e1b2eee"), Color("e8b86d")))
-	box.position = Vector2(60, 30)
-	box.size = Vector2(700, 170)
-	box.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	box.hide()
-	layer.add_child(box)
-
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 20)
-	box.add_child(row)
-
-	var frame := PanelContainer.new()
-	var frame_style := panel_style(Color("3b3552"), Color("e8b86d"))
-	frame_style.set_content_margin_all(6)
-	frame_style.shadow_size = 0
-	frame.add_theme_stylebox_override("panel", frame_style)
-	frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(frame)
-
-	portrait = TextureRect.new()
-	portrait.custom_minimum_size = Vector2(112, 112)
-	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	frame.add_child(portrait)
-
-	var column := VBoxContainer.new()
-	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(column)
-	name_label = make_label(28, Color("e8b86d"))
-	column.add_child(name_label)
-	text_label = make_label(24, Color("f6efe2"))
-	text_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	text_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	column.add_child(text_label)
-	hint = make_label(16, Color("a9a2c4"))
-	hint.text = "E / Enter  >    Esc: skip"
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	column.add_child(hint)
-
-	fade = ColorRect.new()
-	fade.color = Color.BLACK
-	fade.set_anchors_preset(Control.PRESET_FULL_RECT)
-	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	layer.add_child(fade)
-
-# Head and shoulders, cut from the idle sprite.
-func face(character: String) -> Texture2D:
-	var full := Game.texture(character, "idle")
-	var unit := full.get_height() / 64.0
-	var atlas := AtlasTexture.new()
-	atlas.atlas = full
-	atlas.region = Rect2(Vector2(16, 0) * unit, Vector2(32, 32) * unit)
-	return atlas
-
-func next_line() -> void:
-	if leaving:
-		return
-	line += 1
-	if line >= LINES.size():
-		box.hide()
-		walking = true
-		return
-	var speaker: int = LINES[line][0]
-	portrait.texture = face(names[speaker])
-	portrait.flip_h = speaker == 1
-	name_label.text = names[speaker].capitalize()
-	text_label.text = LINES[line][1].format({"a": missing[0], "b": missing[1]})
-	text_label.visible_characters = 0
-	typed = 0.0
-	box.show()
+func start_dialogue() -> void:
+	var lines := []
+	for line in LINES:
+		var words: String = line[1].format({"a": missing[0], "b": missing[1]})
+		lines.append([names[line[0]], words, line[0] == 1])
+	dialogue.play(lines)
 
 # ---------- running ----------
 
@@ -240,14 +154,14 @@ func _process(delta: float) -> void:
 		if clouds[i].position.x > 1900:
 			clouds[i].position.x = -500
 
-	if box.visible:
-		typed += LETTERS_PER_SECOND * delta
-		text_label.visible_characters = int(typed)
-
 	if walking:
 		walk(delta)
 
 func walk(delta: float) -> void:
+	step_wait -= delta
+	if step_wait <= 0.0:
+		step_wait = STEP_EVERY
+		steps.play()
 	var step := "a" if Time.get_ticks_msec() / 150 % 2 == 0 else "b"
 	var arrived := true
 	for i in actors.size():
@@ -279,8 +193,3 @@ func fade_to(alpha: float, seconds: float) -> Tween:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE:
 		leave()
-	elif box.visible and (event.is_action_pressed("p1_grab") or event.is_action_pressed("p2_grab")):
-		if text_label.visible_characters < text_label.text.length():
-			typed = text_label.text.length() # first press shows the whole line
-		else:
-			next_line()
