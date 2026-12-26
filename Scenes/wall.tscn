@@ -2,5 +2,8 @@
 
 [ext_resource type="Script" uid="uid://cqecls80unrh2" path="res://Scripts/wall.gd" id="1_d155t"]
 
-[node name="Wall" type="StaticBody2D" unique_id=1567839916]
+[node name="Wall" type="StaticBody2D" unique_id=1090510013]
+texture_filter = 1
+texture_repeat = 2
 script = ExtResource("1_d155t")
+tile_scale = 0.0

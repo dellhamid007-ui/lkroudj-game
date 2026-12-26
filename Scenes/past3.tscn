@@ -1,17 +1,45 @@
 [gd_scene format=3 uid="uid://dlinb8r87dp1u"]
 
 [ext_resource type="PackedScene" uid="uid://d0yro7c43kteh" path="res://Scenes/wall.tscn" id="1_3ivwy"]
+[ext_resource type="PackedScene" uid="uid://x3bfsdprapjb" path="res://Scenes/gothicbackground.tscn" id="1_50mdt"]
 [ext_resource type="PackedScene" uid="uid://ckudr8chj1kgo" path="res://Scenes/player.tscn" id="2_350ig"]
+[ext_resource type="Texture2D" uid="uid://gfwme8b4g6h6" path="res://Assets/tileset.png" id="3_5njxa"]
+[ext_resource type="Texture2D" uid="uid://clvr8iswc4qor" path="res://Assets/brick1.png" id="4_4pglq"]
 [ext_resource type="Script" uid="uid://cnb67xuv16umt" path="res://Scripts/clock.gd" id="6_jkkbv"]
 [ext_resource type="Script" uid="uid://c76rk3aqf78jb" path="res://Scripts/door.gd" id="door"]
 [ext_resource type="PackedScene" path="res://Scenes/exit_zone.tscn" id="exit"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p4r3g"]
+atlas = ExtResource("3_5njxa")
+region = Rect2(0, 10, 48, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vfqu7"]
+atlas = ExtResource("4_4pglq")
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_26xeg"]
+atlas = ExtResource("3_5njxa")
+region = Rect2(0, 10, 48, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_aifpv"]
+atlas = ExtResource("4_4pglq")
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o8knl"]
+atlas = ExtResource("4_4pglq")
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_obwmu"]
+atlas = ExtResource("4_4pglq")
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_limdr"]
 size = Vector2(64, 64)
 
 [node name="Past" type="Node2D" unique_id=904900830]
 
+[node name="ScrollingScene" parent="." unique_id=1989070496 instance=ExtResource("1_50mdt")]
+position = Vector2(-783, -594)
+scale = Vector2(2, 2)
+
 [node name="Background" type="ColorRect" parent="." unique_id=1874413304]
+visible = false
 offset_left = -800.0
 offset_top = -600.0
 offset_right = 800.0
@@ -19,37 +47,52 @@ offset_bottom = 600.0
 color = Color(0.10670038, 0.37560025, 3.3691526e-07, 1)
 
 [node name="Top" parent="." unique_id=1578513064 instance=ExtResource("1_3ivwy")]
+visible = false
 position = Vector2(0, -600)
 size = Vector2(1600, 32)
 
 [node name="Bottom" parent="." unique_id=23508999 instance=ExtResource("1_3ivwy")]
+visible = false
 position = Vector2(0, 600)
 size = Vector2(1600, 32)
 
 [node name="Left" parent="." unique_id=631154795 instance=ExtResource("1_3ivwy")]
 position = Vector2(-800, 0)
 size = Vector2(32, 1200)
+color = Color(0.4392157, 0.5019608, 0.5647059, 0.45882353)
 
 [node name="Right" parent="." unique_id=395985535 instance=ExtResource("1_3ivwy")]
 position = Vector2(800, 0)
 size = Vector2(32, 1200)
+color = Color(0.4392157, 0.5019608, 0.5647059, 0.45882353)
 
 [node name="GroundLeft" parent="." unique_id=1946798203 instance=ExtResource("1_3ivwy")]
 position = Vector2(-532, 492)
 size = Vector2(504, 184)
+top_texture = SubResource("AtlasTexture_p4r3g")
+body_texture = SubResource("AtlasTexture_vfqu7")
+tile_scale = 1.75
 
 [node name="GroundRight" parent="." unique_id=1315448114 instance=ExtResource("1_3ivwy")]
 position = Vector2(532, 492)
 size = Vector2(504, 184)
+top_texture = SubResource("AtlasTexture_26xeg")
+body_texture = SubResource("AtlasTexture_aifpv")
+tile_scale = 1.75
 
 [node name="Ceiling" parent="." unique_id=1457422807 instance=ExtResource("1_3ivwy")]
 position = Vector2(0, 128)
 size = Vector2(560, 400)
+top_texture = SubResource("AtlasTexture_o8knl")
+body_texture = SubResource("AtlasTexture_obwmu")
+tile_scale = 1.75
 
 [node name="Door" parent="." unique_id=1976378452 instance=ExtResource("1_3ivwy")]
 position = Vector2(480, -92)
 script = ExtResource("door")
 size = Vector2(32, 984)
+color = Color(0.4509804, 0.2509804, 0.12156863, 1)
+tile_scale = null
 
 [node name="Exit" parent="." unique_id=1949219207 instance=ExtResource("exit")]
 position = Vector2(640, 400)
