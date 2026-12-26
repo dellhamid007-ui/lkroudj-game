@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="New Game Project"
-run/main_scene="uid://sdut82b7lqi3"
+run/main_scene="res://Scenes/menu.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 run/size/viewport_height=720
 
