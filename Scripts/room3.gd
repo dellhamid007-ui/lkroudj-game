@@ -3,11 +3,13 @@ const Decor = preload("res://Scripts/room_decor.gd")
 const Hints = preload("res://Scripts/hints.gd")
 @onready var past: Node2D = $HBoxContainer/Right/SubViewport/Past
 @onready var future: Node2D = $HBoxContainer/Left/SubViewport/Future
-@onready var win_screen: Control = $WinScreen
 
+@onready var win_screen: Control = $WinScreen
 var won := false
 
 func _ready() -> void:
+	Game.style_win_screen(win_screen)
+	preload("res://Scripts/egg.gd").hide_in.call_deferred(past, "room3", Vector2(-740, 400))
 	Decor.apply(past, false, 400.0)
 	Decor.apply(future, true, 400.0)
 	past.get_node("Clock").hour_changed.connect(future.get_node("ClockPlatform").set_hour)
@@ -22,7 +24,7 @@ func _physics_process(_delta: float) -> void:
 		win_screen.show()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if won and event is InputEventKey and event.pressed and event.physical_keycode == KEY_N:
+		Game.go("res://Scenes/room4.tscn", "THE TOP", "Meanwhile...")
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_R:
 		get_tree().reload_current_scene()
-	if won and event is InputEventKey and event.pressed and event.physical_keycode == KEY_N:
-		get_tree().change_scene_to_file("res://Scenes/ending.tscn")

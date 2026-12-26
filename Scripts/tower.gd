@@ -52,6 +52,7 @@ func _ready() -> void:
 	build_clock()
 	build_hand()
 	build_players()
+	preload("res://Scripts/egg.gd").hide_in(self, "tower", Vector2(2160, FLOOR_Y))
 	build_atmosphere()
 	build_interface()
 	camera.position = Vector2(640, 360)
@@ -363,7 +364,7 @@ func leave() -> void:
 	if state == State.LEAVING:
 		return
 	state = State.LEAVING
-	fade_to(1.0, 1.2).finished.connect(func(): get_tree().change_scene_to_file(NEXT_SCENE))
+	fade_to(1.0, 1.2).finished.connect(func(): Game.go(NEXT_SCENE, "FLOOR 1", "The Seed"))
 
 func fade_to(alpha: float, seconds: float) -> Tween:
 	var tween := create_tween()

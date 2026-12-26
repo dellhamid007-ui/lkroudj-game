@@ -22,6 +22,7 @@ var move_sound: AudioStreamPlayer
 var pick_sound: AudioStreamPlayer
 
 func _ready() -> void:
+	Game.eggs.clear() # a new run
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	build_background()

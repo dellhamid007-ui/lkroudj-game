@@ -59,7 +59,7 @@ static func stonework(world: Node2D, broken: bool) -> void:
 # Level 2: no pit and no tunnel. The ramp climbs from the ground to a high balcony.
 static func build_climb(world: Node2D) -> void:
 	add_wall(world, Vector2(0, 492), Vector2(560, 184)) # solid ground under the ramp
-	add_wall(world, Vector2(532, 132), Vector2(504, 24)) # balcony, top at 120
+	add_wall(world, Vector2(532, 135), Vector2(504, 24)) # balcony, a hair below the bridge end so nobody catches on its edge
 	world.get_node("Exit").position.y = 120.0
 	if world.has_node("StompButton"):
 		world.get_node("StompButton").position.y = 120.0

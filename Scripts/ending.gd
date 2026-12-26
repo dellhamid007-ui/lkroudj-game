@@ -259,6 +259,20 @@ func ghosts() -> void:
 		tween.tween_property(node, "position", node.position + Vector2(side * 160, -240), 4.0)
 		tween.parallel().tween_property(node, "modulate:a", 0.0, 4.0)
 
+# Ending 2: the missing friends come back, solid, and stay.
+func friends() -> void:
+	var picked: Array = Game.picks.values()
+	var missing: Array = Game.CHARACTERS.filter(func(c): return not c in picked)
+	for i in missing.size():
+		var friend := person(missing[i], Vector2(400 + i * 480, 650), 170)
+		var node: Node2D = friend.node
+		friend.picture.flip_h = i == 0
+		node.modulate.a = 0.0
+		var tween := create_tween()
+		tween.tween_property(node, "modulate:a", 1.0, 1.5)
+		tween.tween_callback(sparks.bind(node.position))
+		tween.tween_callback(hop.bind(node, 40.0, 2))
+
 # ---------- effects ----------
 
 func particles(pos: Vector2, color: Color, amount: int, area: Vector2) -> CPUParticles2D:
@@ -368,9 +382,9 @@ func play_story() -> void:
 		for who in walkers:
 			hop(who.node, 40.0, 2))
 	story.tween_callback(line.bind("You made it home.", 40.0, 44, UI.CREAM))
-	story.tween_callback(ghosts)
+	story.tween_callback(friends if Game.ending == 2 else ghosts)
 	story.tween_interval(3.0)
-	story.tween_callback(line.bind("But not all of you.", 100.0, 44, UI.GOLD))
+	story.tween_callback(line.bind("All four of you." if Game.ending == 2 else "But not all of you.", 100.0, 44, UI.GOLD))
 	story.tween_interval(5.0)
 	story.tween_callback(bell)
 	story.tween_callback(shooting_star)
@@ -391,4 +405,4 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_R:
-		get_tree().change_scene_to_file("res://Scenes/main.tscn")
+		Game.go("res://Scenes/select.tscn", "MEANWHILE") # a new run, from the start
