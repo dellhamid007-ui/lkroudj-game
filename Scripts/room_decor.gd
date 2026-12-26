@@ -4,16 +4,13 @@ extends RefCounted
 # Decoration only: no collisions are added or changed.
 
 const ART := "res://Sprites/tower/"
+const MAIN := preload("res://Sprites/castle/main_lev_build.png")
+const DECOR := preload("res://Sprites/castle/other_and_decorative.png")
 static func apply(world: Node2D, broken: bool, floor_y := 584.0) -> void:
 	# floor_y: 584 in level one, 400 in rooms 2 and 3 (the ones with a pit).
 	var pit := floor_y < 500.0
 	world.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	world.get_node("Background").hide()
-
-	# Paint the walls and ledges like old wood. The door keeps its own colour.
-	for child in world.get_children():
-		if child is StaticBody2D and child.name != "Door" and "color" in child:
-			child.color = Color("2e2426") if broken else Color("5a3a28")
 
 	var decor := Node2D.new()
 	world.add_child(decor)
@@ -33,38 +30,91 @@ static func apply(world: Node2D, broken: bool, floor_y := 584.0) -> void:
 		wall.region_rect = Rect2(0, 0, 400, 150)
 		wall.modulate = tint
 
+	furnish(decor, broken, floor_y, pit)
 	if broken:
 		ruin(decor, floor_y, pit)
-	else:
-		for x in ([-650.0, -420.0, 370.0, 640.0] if pit else [-500.0, -140.0, 220.0, 580.0]):
-			torch(decor, Vector2(x, floor_y - 308))
-		picture(decor, "barrel", Vector2(-740 if pit else -260, floor_y - 123), Vector2(3, 3)).modulate = Color(1.35, 1.2, 1.1)
-		picture(decor, "sack", Vector2(-690 if pit else -195, floor_y - 126), Vector2(3, 3)).modulate = Color(1.35, 1.2, 1.1)
-
 	dust(decor, broken)
-	if world.has_node("Bridge") and world.has_node("Ceiling"):
-		stone_vault(world, broken)
+	# One door per level: the exit itself stays locked until the button is pressed.
+	for extra in ["Door", "Ceiling"]:
+		if world.has_node(extra):
+			world.get_node(extra).queue_free()
+	if world.has_node("Bridge"):
+		build_climb(world)
+	stonework(world, broken)
+	if world.has_node("ClockPlatform"):
+		var lift: ColorRect = world.get_node("ClockPlatform/ColorRect")
+		tiled(world.get_node("ClockPlatform"), MAIN, Rect2(1152, 48, 112, 16), lift.get_rect(), Color(2.6, 2.3, 2.4))
 
-# The block over the bridge must stay: without it players jump the rotten planks.
-# It becomes stonework, placed just above head height.
-static func stone_vault(world: Node2D, broken: bool) -> void:
-	var ceiling: Node2D = world.get_node("Ceiling")
-	var shape := world.get_node("Player").get_node("CollisionShape2D").shape as RectangleShape2D
-	var half: Vector2 = ceiling.size / 2
-	ceiling.position.y = 400.0 - shape.size.y - 8.0 - half.y
-	ceiling.color = Color("2a2833") if broken else Color("5c5560")
-	for row in int(ceiling.size.y / 40):
-		var y := half.y - 40.0 * (row + 1)
-		var x := -half.x + (40.0 if row % 2 else 0.0)
-		while x < half.x:
-			var brick := ColorRect.new()
-			brick.position = Vector2(x + 2, y + 2)
-			brick.size = Vector2(minf(76.0, half.x - x - 4), 36)
-			brick.color = Color("3a3745") if broken else Color("77707a")
-			# A few stones are missing in the future.
-			if not (broken and (row * 7 + int(x / 80)) % 9 == 0):
-				ceiling.add_child(brick)
-			x += 80.0
+# Castle brick on every wall and floor, with a wooden beam along the top.
+static func stonework(world: Node2D, broken: bool) -> void:
+	for child in world.get_children():
+		if not (child is StaticBody2D and "color" in child) or child.is_queued_for_deletion():
+			continue
+		var area := Rect2(-child.size / 2, child.size)
+		child.color = Color("1a1620")
+		tiled(child, MAIN, Rect2(1152, 80, 144, 112), area, Color(1.5, 1.7, 2.3) if broken else Color(2.6, 2.1, 1.9))
+		tiled(child, MAIN, Rect2(1152, 48, 112, 16), Rect2(area.position, Vector2(area.size.x, minf(16.0, area.size.y))),
+			Color(1.8, 2.0, 2.6) if broken else Color(3.2, 2.5, 2.0))
+
+# Level 2: no pit and no tunnel. The ramp climbs from the ground to a high balcony.
+static func build_climb(world: Node2D) -> void:
+	add_wall(world, Vector2(0, 492), Vector2(560, 184)) # solid ground under the ramp
+	add_wall(world, Vector2(532, 132), Vector2(504, 24)) # balcony, top at 120
+	world.get_node("Exit").position.y = 120.0
+	if world.has_node("StompButton"):
+		world.get_node("StompButton").position.y = 120.0
+
+static func add_wall(world: Node2D, pos: Vector2, size: Vector2) -> void:
+	var wall = preload("res://Scenes/wall.tscn").instantiate()
+	wall.position = pos
+	wall.size = size
+	world.add_child(wall)
+	# Keep it behind the players and objects.
+	world.move_child(wall, world.get_node("Bridge").get_index())
+
+# Repeats one piece of a sprite sheet (at 3x) to fill an area.
+static func tiled(parent: Node, sheet: Texture2D, region: Rect2, area: Rect2, tint: Color) -> void:
+	var y := area.position.y
+	while y < area.end.y - 0.5:
+		var x := area.position.x
+		while x < area.end.x - 0.5:
+			var cut := Vector2(minf(region.size.x, (area.end.x - x) / 3.0), minf(region.size.y, (area.end.y - y) / 3.0))
+			piece(parent, sheet, Rect2(region.position, cut), Vector2(x, y), tint)
+			x += region.size.x * 3.0
+		y += region.size.y * 3.0
+
+static func piece(parent: Node, sheet: Texture2D, region: Rect2, pos: Vector2, tint := Color.WHITE) -> Sprite2D:
+	var sprite := Sprite2D.new()
+	sprite.texture = sheet
+	sprite.region_enabled = true
+	sprite.region_rect = region
+	sprite.centered = false
+	sprite.scale = Vector2(3, 3)
+	sprite.position = pos
+	sprite.modulate = tint
+	parent.add_child(sprite)
+	return sprite
+
+# Background furniture: tidy with torches in the past, abandoned in the future.
+static func furnish(parent: Node, broken: bool, floor_y: float, pit: bool) -> void:
+	var tint := Color(0.6, 0.65, 0.95) if broken else Color(1.15, 1.05, 1.0)
+	for x in ([-650.0, -400.0, 400.0, 660.0] if pit else [-520.0, -160.0, 220.0, 580.0]):
+		var banner := piece(parent, DECOR, Rect2(339, 16, 42, 80), Vector2(x - 63, floor_y - 500),
+			Color(0.35, 0.55, 0.8) if broken else Color(1.3, 0.9, 0.9))
+		if broken and x > 0:
+			banner.rotation = 0.14
+	var bookcase := piece(parent, DECOR, Rect2(16, 240, 48, 64), Vector2(-780, floor_y - 192), tint)
+	var shelf := piece(parent, DECOR, Rect2(16, 64, 32, 64), Vector2(330 if pit else -300, floor_y - 192), tint)
+	piece(parent, DECOR, Rect2(64, 112, 48, 16), Vector2(-440 if pit else 130, floor_y - 48), tint)
+	if broken:
+		bookcase.rotation = -0.09
+		shelf.rotation = 0.12
+		for x in ([-784.0, 280.0, 690.0] if pit else [-784.0, -90.0, 690.0]):
+			piece(parent, DECOR, Rect2(16, 16, 31, 26), Vector2(x, floor_y - 580), Color(1, 1, 1, 0.6))
+		piece(parent, DECOR, Rect2(96, 240, 32, 48), Vector2(560, floor_y - 144), tint)
+	else:
+		for x in ([-520.0, 540.0] if pit else [-340.0, 30.0, 400.0]):
+			torch(parent, Vector2(x, floor_y - 260))
 
 static func picture(parent: Node, file: String, pos: Vector2, size: Vector2) -> Sprite2D:
 	var sprite := Sprite2D.new()
@@ -93,7 +143,16 @@ static func torch(parent: Node, pos: Vector2) -> void:
 	additive.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	light.material = additive
 	parent.add_child(light)
-	picture(parent, "torch_lit", pos - Vector2(84, 87), Vector2(3.5, 3.5))
+	var frames := SpriteFrames.new()
+	for i in range(1, 5):
+		frames.add_frame("default", load("res://Sprites/castle/torch-A-0%d.png" % i))
+	frames.set_animation_speed("default", 8.0)
+	var flame := AnimatedSprite2D.new()
+	flame.sprite_frames = frames
+	flame.scale = Vector2(4, 4)
+	flame.position = pos
+	flame.autoplay = "default"
+	parent.add_child(flame)
 
 # Holes, cracks and fallen objects for the future.
 static func ruin(parent: Node, floor_y: float, pit: bool) -> void:

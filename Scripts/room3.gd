@@ -1,5 +1,6 @@
 extends Control
 const Decor = preload("res://Scripts/room_decor.gd")
+const Hints = preload("res://Scripts/hints.gd")
 @onready var past: Node2D = $HBoxContainer/Right/SubViewport/Past
 @onready var future: Node2D = $HBoxContainer/Left/SubViewport/Future
 @onready var win_screen: Control = $WinScreen
@@ -11,16 +12,9 @@ func _ready() -> void:
 	Decor.apply(future, true, 400.0)
 	past.get_node("Clock").hour_changed.connect(future.get_node("ClockPlatform").set_hour)
 	future.get_node("StompButton").pressed_changed.connect(past.get_node("Door").set_open)
-	add_hint("FUTURE\nThe past clock moves your platform.\nTell your friend when to stop.\nJump on the button. R restarts.", 20)
-	add_hint("PAST\nChange the clock to move\nyour friend's platform.\nThen wait for the door.", 660)
-
-func add_hint(text: String, x: float) -> void:
-	var label := Label.new()
-	label.text = text
-	label.position = Vector2(x, 20)
-	label.add_theme_font_size_override("font_size", 20)
-	add_child(label)
-	move_child(label, win_screen.get_index())
+	# Each page holds the other player's clue. P1 is the future, P2 the past.
+	Hints.add(future, -720, 400, "A watch near the locked door moves your friend's floor.\nStand by it and press Enter.")
+	Hints.add(past, -720, 400, "Tell your friend when to stop turning time.\nThen jump on the stone plate hidden past the exit.")
 
 func _physics_process(_delta: float) -> void:
 	if not won and past.get_node("Exit").has_player() and future.get_node("Exit").has_player():

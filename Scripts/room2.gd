@@ -1,5 +1,6 @@
 extends Control
 const Decor = preload("res://Scripts/room_decor.gd")
+const Hints = preload("res://Scripts/hints.gd")
 @onready var past: Node2D = $HBoxContainer/Right/SubViewport/Past
 @onready var future: Node2D = $HBoxContainer/Left/SubViewport/Future
 @onready var win_screen: Control = $WinScreen
@@ -12,20 +13,17 @@ func _ready() -> void:
 	Decor.apply(future, true, 400.0)
 	past.get_node("Bridge").braced.connect(future.get_node("Bridge").reinforce)
 	future.get_node("StompButton").pressed_changed.connect(past.get_node("Door").set_open)
-	add_hint("FUTURE\nZQSD or WASD to move\nWhich planks are rotten? Tell your friend.\nJump on the button. R restarts.", 20)
-	past_hint = add_hint("", 660)
-
-func add_hint(text: String, x: float) -> Label:
-	var label := Label.new()
-	label.text = text
-	label.position = Vector2(x, 20)
-	label.add_theme_font_size_override("font_size", 20)
-	add_child(label)
-	move_child(label, win_screen.get_index())
-	return label
+	# Each page holds the other player's clue. P1 is the future, P2 the past.
+	Hints.add(future, -720, 400, "Press Down on a plank to brace it.\nYou only have 3 braces, so ask which planks are broken.")
+	Hints.add(past, -720, 400, "Tell your friend which planks are broken.\nOnce across, find the stone plate past the exit and jump on it. The doors won't stay open long.")
+	past_hint = Label.new()
+	past_hint.position = Vector2(660, 90)
+	past_hint.add_theme_font_size_override("font_size", 20)
+	add_child(past_hint)
+	move_child(past_hint, win_screen.get_index())
 
 func _physics_process(_delta: float) -> void:
-	past_hint.text = "PAST\nArrows to move\nPress Down on a plank to fix it.\nBraces left: %d. R restarts." % past.get_node("Bridge").braces
+	past_hint.text = "Braces left: %d" % past.get_node("Bridge").braces
 	if not won and past.get_node("Exit").has_player() and future.get_node("Exit").has_player():
 		won = true
 		win_screen.show()

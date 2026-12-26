@@ -12,6 +12,8 @@ func open() -> void:
 	queue_redraw()
 
 func has_player() -> bool:
+	if not opened:
+		return false
 	for body in get_overlapping_bodies():
 		if "input_prefix" in body:
 			return true
