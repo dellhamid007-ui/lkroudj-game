@@ -8,6 +8,7 @@ const PLAYER := preload("res://Scenes/player.tscn")
 const Dialogue := preload("res://Scripts/dialogue.gd")
 const UI := preload("res://Scripts/ui.gd")
 const Decor := preload("res://Scripts/room_decor.gd")
+const Ruin := preload("res://Scripts/future_ruin.gd")
 const EXIT := preload("res://Scenes/exit_zone.tscn")
 const BUTTON := preload("res://Scenes/stomp_button.tscn")
 
@@ -27,10 +28,11 @@ var halves: Array[Sprite2D] = []
 var rift: ColorRect
 var rift_shape: CollisionShape2D
 var objective: Label
-var side_names: Array[Label] = []
 var dialogue := Dialogue.new()
 var friends: Array[Sprite2D] = []
 var exit_door: Node
+var landed := [-100000, -100000] # when each player last landed on their plate
+var marks: Array[Label] = []
 var split: Array[Node] = [] # the two plate steps, gone once the room is whole
 
 func _ready() -> void:
@@ -61,10 +63,16 @@ func _ready() -> void:
 		add_child(button)
 		split.append_array(get_children().slice(before))
 
+	var before_ruin := get_child_count()
+	Ruin.add(self, FLOOR_Y, [Vector2(60, 60), Vector2(240, 220), Vector2(560, 40), Vector2(420, 260), Vector2(110, 400)], [110.0, 400.0, 590.0])
+	for i in 2:
+		marks.append(text("", 24, Vector2(PLATES[i] - 150, STEP_Y - 170), 300.0))
+		marks[i].add_theme_color_override("font_color", [UI.P1, UI.P2][i])
+	split.append_array(get_children().slice(before_ruin)) # gone once the room is whole
+
 	rift = block(Rect2(637, -400, 6, 1500), Color.WHITE)
 	rift_shape = solid(Rect2(637, -600, 6, 1200))
 
-	side_names = [text("FUTURE", 28, Vector2(0, 90), 640.0), text("PAST", 28, Vector2(640, 90), 640.0)]
 	objective = text("Jump onto your plates at the same moment.", 26, Vector2(0, 150), 1280.0)
 
 	for i in 2:
@@ -94,8 +102,6 @@ func come_back() -> void:
 	rift_shape.set_deferred("disabled", true)
 	for half in halves:
 		half.modulate = Color(1.2, 1.05, 0.85)
-	for side in side_names:
-		side.hide()
 	finish()
 
 # ---------- building ----------
@@ -133,6 +139,9 @@ func text(words: String, size: int, pos: Vector2, width: float) -> Label:
 
 # One single room: one wall with the great clock in the middle, no steps.
 func merge_room(seconds: float) -> void:
+	if has_meta("grade"):
+		get_meta("grade").set_shader_parameter.call_deferred("split", 0.0)
+		get_meta("grade").set_shader_parameter.call_deferred("left_tint", Color(1.08, 1.0, 0.93))
 	for node in split:
 		if node is StaticBody2D:
 			node.get_child(0).set_deferred("disabled", true)
@@ -142,8 +151,6 @@ func merge_room(seconds: float) -> void:
 	for player in players:
 		create_tween().tween_property(player, "position:y", FLOOR_Y - STAND_HEIGHT, 0.35) \
 				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	for side in side_names:
-		side.hide()
 	var whole := Node2D.new()
 	add_child(whole)
 	move_child(whole, halves[1].get_index() + 1) # behind the torches and players
@@ -180,6 +187,10 @@ func _physics_process(_delta: float) -> void:
 		return
 	if state != State.PLAYING:
 		return
+	for i in 2:
+		if on_plate(i) and players[i].landed_at != landed[i]:
+			landed[i] = players[i].landed_at
+			show_landing(i)
 	if on_plate(0) and on_plate(1):
 		var first: int = players[0].landed_at
 		var second: int = players[1].landed_at
@@ -188,6 +199,23 @@ func _physics_process(_delta: float) -> void:
 			reunite()
 		elif not recent:
 			objective.text = "Out of sync... Count to three and jump together."
+
+# A mark over each plate says who landed first and by how much.
+func show_landing(i: int) -> void:
+	var other := 1 - i
+	var gap: int = landed[i] - landed[other]
+	if gap >= 0 and gap < 3000:
+		flash(other, "FIRST" if gap > SYNC_MS else "TOGETHER")
+		flash(i, "+%.1f s" % (gap / 1000.0))
+	else:
+		flash(i, "LANDED")
+
+func flash(i: int, words: String) -> void:
+	marks[i].text = words
+	marks[i].modulate.a = 1.0
+	var tween := marks[i].create_tween()
+	tween.tween_interval(1.5)
+	tween.tween_property(marks[i], "modulate:a", 0.0, 0.8)
 
 func at_door(i: int) -> bool:
 	return players[i].is_on_floor() and absf(players[i].position.x - DOOR_X) < 40.0
@@ -198,8 +226,6 @@ func reunite() -> void:
 	if Game.eggs.size() >= Game.EGG_COUNT:
 		Countdown.stop() # found them all in time
 	objective.text = ""
-	for side in side_names:
-		side.hide()
 	for player in players:
 		player.set_physics_process(false)
 		player.sprite.texture = Game.texture(player.character, "idle")
@@ -267,8 +293,6 @@ func finish() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo):
 		return
-	if event.physical_keycode == KEY_R and state == State.PLAYING:
-		get_tree().reload_current_scene()
-	elif event.physical_keycode == KEY_ESCAPE and state == State.TALKING:
+	if event.physical_keycode == KEY_ESCAPE and state == State.TALKING:
 		dialogue.stop()
 		finish()

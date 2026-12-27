@@ -16,7 +16,7 @@ func _ready() -> void:
 	past.get_node("Bridge").braced.connect(future.get_node("Bridge").reinforce)
 	future.get_node("StompButton").pressed_changed.connect(past.get_node("Door").set_open)
 	# Each page holds the other player's clue. P1 is the future, P2 the past.
-	Hints.add(future, -720, 400, "Press Down on a plank to brace it.\nYou only have 3 braces, so ask which planks are broken.")
+	Hints.add(future, -720, 400, "Hold Down on a plank to brace it.\nYou only have 3 braces, so ask which planks are broken.")
 	Hints.add(past, -720, 400, "Tell your friend which planks are broken.\nOnce across, find the stone plate past the exit and jump on it. The doors won't stay open long.")
 	past_hint = Label.new()
 	past_hint.position = Vector2(660, 90)
@@ -29,7 +29,8 @@ func _ready() -> void:
 	move_child(past_hint, win_screen.get_index()) # stays under the win screen
 
 func _physics_process(_delta: float) -> void:
-	past_hint.text = "Braces left: %d" % past.get_node("Bridge").braces
+	var bridge := past.get_node("Bridge")
+	past_hint.text = "No braces left. Hold R to restart." if bridge.stuck() else "Braces left: %d" % bridge.braces
 	if not won and past.get_node("Exit").has_player() and future.get_node("Exit").has_player():
 		won = true
 		win_screen.show()
@@ -37,5 +38,5 @@ func _physics_process(_delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if won and event is InputEventKey and event.pressed and event.physical_keycode == KEY_N:
 		Game.go("res://Scenes/room3.tscn", "FLOOR 3", "The Clock")
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_R:
-		get_tree().reload_current_scene()
+	if won and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_R:
+		get_tree().reload_current_scene() # replay; during play R is held (extras.gd)

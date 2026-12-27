@@ -53,6 +53,9 @@ func build_background() -> void:
 	sky.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	sky.position = Vector2(-700, -500)
 	sky.size = Vector2(2680, 1100)
+	var panorama := ShaderMaterial.new()
+	panorama.shader = preload("res://shaders/sky.gdshader")
+	sky.material = panorama
 	add_child(sky)
 	build_night_sky()
 
@@ -95,7 +98,22 @@ func build_background() -> void:
 	var grass: Texture2D = load(ART + "grass.png")
 	for x in [40.0, 200.0, 520.0, 610.0, 1130.0]:
 		stand(grass, x, 2.0).modulate = NIGHT
+	puddles()
 	fireflies()
+
+# Planar reflection in the puddles left on the ground.
+func puddles() -> void:
+	var water := ColorRect.new()
+	water.set_script(preload("res://Scripts/reflection.gd"))
+	water.position = Vector2(-700, GROUND_Y + 2)
+	water.size = Vector2(2680, 70)
+	water.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var shine := ShaderMaterial.new()
+	shine.shader = preload("res://shaders/reflection.gdshader")
+	shine.set_shader_parameter("puddles", 1.0)
+	shine.set_shader_parameter("strength", 0.55)
+	water.material = shine
+	add_child(water)
 
 func glow(pos: Vector2, radius: float, color: Color) -> void:
 	var light := Sprite2D.new()

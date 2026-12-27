@@ -6,10 +6,11 @@ extends RefCounted
 const POST := preload("res://shaders/post.gdshader")
 const REFLECTION := preload("res://shaders/reflection.gdshader")
 const MIRROR := preload("res://Scripts/reflection.gd")
+const Atmosphere := preload("res://Scripts/atmosphere.gd")
 # Pictures that get a normal and specular map, so torches shade their relief.
 const SURFACES := ["main_lev_build", "other_and_decorative", "wall", "crate", "barrel", "sack", "tilesetgrass", "tower"]
 # Scenes drawn outdoors or as menus: bloom and shafts only, no polished floor.
-const FLOOR_Y := {"tower": 600.0, "room4": 600.0}
+const FLOOR_Y := {"tower": 600.0, "gear_floor": 600.0, "room4": 600.0}
 
 static var cache := {}
 
@@ -38,6 +39,14 @@ static func dress(scene: Node) -> void:
 			world.add_child(ambient)
 			for torch in torches:
 				light(world, torch)
+				var sparks_at := torch.position
+				if torch is Sprite2D and not torch.centered:
+					sparks_at += Vector2(84, 70)
+				Atmosphere.embers(torch.get_parent(), sparks_at)
+		var side := ""
+		if split:
+			side = "future" if world.name == "Future" else "past"
+		Atmosphere.dress_world(world, side)
 		if split:
 			for child in world.get_children():
 				# Ground-like walls only: wide, and not the ceiling or bounds.
@@ -50,7 +59,7 @@ static func dress(scene: Node) -> void:
 			mirror(world, Rect2(0, FLOOR_Y[id], width, 90))
 			scatter(world, 0, width, FLOOR_Y[id])
 
-	post(scene)
+	post(scene, id)
 
 # Finds torches and swaps flat pictures for lit ones.
 static func walk(node: Node, torches: Array[Node2D]) -> void:
@@ -77,11 +86,36 @@ static func lit(texture: Texture2D) -> Texture2D:
 		var surface := CanvasTexture.new()
 		surface.diffuse_texture = texture
 		surface.normal_texture = ImageTexture.create_from_image(normal)
-		surface.specular_color = Color(0.35, 0.3, 0.25)
-		surface.specular_shininess = 0.4
+		surface.specular_texture = ImageTexture.create_from_image(roughness(image))
+		surface.specular_color = Color(0.5, 0.44, 0.38)
+		surface.specular_shininess = 1.0
 		surface.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		cache[key] = surface
 	return cache[key]
+
+# Roughness from the picture itself plus procedural noise. Alpha is shininess
+# (1 - roughness): bright, smooth pixels glint and dark, grainy ones stay matte.
+# Half size is plenty, and keeps loading quick on the web.
+static func roughness(source: Image) -> Image:
+	var small: Image = source.duplicate()
+	small.convert(Image.FORMAT_RGBA8)
+	var width := maxi(small.get_width() / 2, 1)
+	var height := maxi(small.get_height() / 2, 1)
+	small.resize(width, height, Image.INTERPOLATE_NEAREST)
+	var grain := FastNoiseLite.new()
+	grain.seed = 3
+	grain.frequency = 0.11
+	var noise := grain.get_image(width, height).get_data()
+	var data := small.get_data()
+	for i in width * height:
+		var at := i * 4
+		var bright := (data[at] * 3 + data[at + 1] * 6 + data[at + 2]) / 10
+		var smooth := clampi(bright * 2 / 3 + noise[i] / 3 - 40, 8, 220)
+		data[at] = smooth
+		data[at + 1] = smooth
+		data[at + 2] = smooth
+		data[at + 3] = smooth
+	return Image.create_from_data(width, height, false, Image.FORMAT_RGBA8, data)
 
 static func radial() -> GradientTexture2D:
 	var gradient := Gradient.new()
@@ -103,6 +137,10 @@ static func light(world: Node, torch: Node2D) -> void:
 	lamp.color = Color(1.0, 0.68, 0.38)
 	lamp.energy = 0.9
 	lamp.height = 40.0 # raised, so normal maps catch it
+	lamp.shadow_enabled = true
+	lamp.shadow_filter = PointLight2D.SHADOW_FILTER_PCF13
+	lamp.shadow_filter_smooth = 5.0
+	lamp.shadow_color = Color(0.02, 0.01, 0.06, 0.6)
 	lamp.position = torch.position
 	if torch is Sprite2D and not torch.centered:
 		lamp.position += Vector2(84, 70)
@@ -141,7 +179,7 @@ static func scatter(world: Node, left: float, width: float, floor_y: float) -> v
 	field.multimesh = stones
 	world.add_child(field)
 
-static func post(scene: Node) -> void:
+static func post(scene: Node, id := "") -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 1 # above the world, below dialogue and fades
 	scene.add_child(layer)
@@ -153,5 +191,7 @@ static func post(scene: Node) -> void:
 	screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var shader := ShaderMaterial.new()
 	shader.shader = POST
+	Atmosphere.grade(shader, id)
+	scene.set_meta("grade", shader)
 	screen.material = shader
 	layer.add_child(screen)

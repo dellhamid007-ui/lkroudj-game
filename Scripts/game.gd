@@ -15,11 +15,48 @@ const EGG_COUNT := 5
 var eggs := {} # ids of the secrets found in this run
 var reunited := false # the last level was already solved
 
+const SAVE_PATH := "user://save.cfg"
+const SAVED_LEVELS := ["tower", "split", "main", "room2", "room3", "gear_floor", "room4"]
+
 func _ready() -> void:
 	# Give every scene the same visual style as soon as it has been built.
 	get_tree().node_added.connect(func(node: Node):
 		if node.get_parent() == get_tree().root and not node.scene_file_path.is_empty():
-			load("res://Scripts/fx.gd").dress.call_deferred(node))
+			load("res://Scripts/fx.gd").dress.call_deferred(node)
+			autosave.call_deferred(node.scene_file_path))
+
+# ---------- progress ----------
+
+# Called whenever a level opens, and when a secret is found.
+func autosave(scene_path: String) -> void:
+	var level := scene_path.get_file().get_basename()
+	if level == "ending":
+		DirAccess.remove_absolute(SAVE_PATH) # the story is over
+		return
+	if not level in SAVED_LEVELS:
+		return
+	var file := ConfigFile.new()
+	# Searching old floors at the end still counts as being at the top.
+	file.set_value("run", "level", "room4" if reunited else level)
+	file.set_value("run", "picks", picks)
+	file.set_value("run", "eggs", eggs.keys())
+	file.set_value("run", "reunited", reunited)
+	file.save(SAVE_PATH)
+
+func has_save() -> bool:
+	return FileAccess.file_exists(SAVE_PATH)
+
+func continue_game() -> void:
+	var file := ConfigFile.new()
+	if file.load(SAVE_PATH) != OK:
+		return
+	picks = file.get_value("run", "picks", picks)
+	eggs.clear()
+	for id in file.get_value("run", "eggs", []):
+		eggs[id] = true
+	reunited = file.get_value("run", "reunited", false)
+	var level: String = file.get_value("run", "level", "tower")
+	get_tree().change_scene_to_file("res://Scenes/%s.tscn" % level)
 
 # The "next floor" screen, in the same pixel style as the menus.
 func style_win_screen(screen: ColorRect) -> void:

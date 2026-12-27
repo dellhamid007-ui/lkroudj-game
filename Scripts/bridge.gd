@@ -11,7 +11,12 @@ const WIDTH := 80.0
 const RISE := 40.0 # how much each plank climbs
 const ROTTEN := [2, 3, 4] # three in a row: too far and too high to jump
 
+const HOLD_TIME := 0.6 # seconds Down must be held to use a brace
+
 var braces := 3
+var aimed := -1 # the plank being braced right now
+var held := 0.0
+var released := true # let go of Down between two braces
 var fixed := []
 var shapes := []
 
@@ -37,19 +42,42 @@ func plank_x(i: int) -> float:
 func surface(x: float) -> float:
 	return -(x + COUNT * WIDTH / 2) * RISE / WIDTH
 
-func _physics_process(_delta: float) -> void:
-	if not is_past or braces == 0:
+func _physics_process(delta: float) -> void:
+	if not is_past:
 		return
 	var player := get_parent().get_node("Player")
-	if player.is_on_floor() and Input.is_action_just_pressed(player.input_prefix + "_crouch"):
-		var i := floori((player.position.x - position.x) / WIDTH + COUNT / 2.0)
-		var body: CollisionShape2D = player.get_node("CollisionShape2D")
-		var feet: float = player.position.y + body.position.y + (body.shape as RectangleShape2D).size.y / 2 - position.y
-		var on_ramp := absf(feet - surface(player.position.x - position.x)) < 34.0
-		if on_ramp and i >= 0 and i < COUNT and not i in fixed:
-			braces -= 1
-			reinforce(i)
-			braced.emit(i)
+	var down := Input.is_action_pressed(player.input_prefix + "_crouch")
+	if not down:
+		released = true
+	var i := plank_under(player) if down and released and braces > 0 else -1
+	if i != aimed:
+		aimed = i
+		held = 0.0
+		queue_redraw()
+	if i < 0:
+		return
+	held += delta
+	queue_redraw()
+	if held >= HOLD_TIME:
+		braces -= 1
+		released = false
+		aimed = -1
+		reinforce(i)
+		braced.emit(i)
+
+# The plank the player stands on, or -1 if none can be braced.
+func plank_under(player: CharacterBody2D) -> int:
+	if not player.is_on_floor():
+		return -1
+	var i := floori((player.position.x - position.x) / WIDTH + COUNT / 2.0)
+	var body: CollisionShape2D = player.get_node("CollisionShape2D")
+	var feet: float = player.position.y + body.position.y + (body.shape as RectangleShape2D).size.y / 2 - position.y
+	var on_ramp := absf(feet - surface(player.position.x - position.x)) < 34.0
+	return i if on_ramp and i >= 0 and i < COUNT and not i in fixed else -1
+
+# No braces left and a rotten plank is still broken: only a restart helps.
+func stuck() -> bool:
+	return braces == 0 and ROTTEN.any(func(i): return not i in fixed)
 
 func reinforce(i: int) -> void:
 	fixed.append(i)
@@ -84,4 +112,7 @@ func _draw() -> void:
 			if i in fixed: # iron straps
 				for strap in [left + 14, -left - 22]:
 					draw_rect(Rect2(strap, -2, 8, 22), Color("8d949e"))
+		if i == aimed: # fills up while Down is held
+			draw_rect(Rect2(left, -12, length - 4, 7), Color("17141f"))
+			draw_rect(Rect2(left, -12, (length - 4) * held / HOLD_TIME, 7), Color("e8b86d"))
 		draw_set_transform(Vector2.ZERO)

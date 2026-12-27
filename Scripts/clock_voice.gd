@@ -120,6 +120,7 @@ func speak() -> void:
 	talking = true
 	var speaking_in := scene
 	get_tree().paused = true
+	show_objective(false)
 	# The room goes dark for a moment before the voice.
 	var tween := create_tween()
 	tween.tween_property(shade, "color:a", 0.45, 0.8)
@@ -142,6 +143,12 @@ func stop_talking() -> void:
 	await get_tree().process_frame
 	talking = false
 	get_tree().paused = false
+	show_objective(true)
+
+# Only the last level has an instruction line under the dialogue box.
+func show_objective(shown: bool) -> void:
+	if scene and "objective" in scene:
+		scene.objective.visible = shown
 
 func _input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo):

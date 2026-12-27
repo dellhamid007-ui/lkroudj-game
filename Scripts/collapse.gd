@@ -36,7 +36,7 @@ func explode() -> void:
 	shake.tween_callback(words)
 
 func words() -> void:
-	var text := UI.label("Midnight.\n\nThe clock struck one last time,\nand no one walked out.\n\nSecrets found: %d / %d\nR: turn back time" % [Game.eggs.size(), Game.EGG_COUNT], 36)
+	var text := UI.label("Midnight.\n\nThe clock struck one last time,\nand no one walked out.\n\nSecrets found: %d / %d\nR: turn back time     N: main menu" % [Game.eggs.size(), Game.EGG_COUNT], 36)
 	text.set_anchors_preset(Control.PRESET_FULL_RECT)
 	text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	screen.add_child(text)
@@ -45,6 +45,12 @@ func _input(event: InputEvent) -> void:
 	if screen.visible and event is InputEventKey and event.pressed and not event.echo:
 		get_viewport().set_input_as_handled()
 		if event.physical_keycode == KEY_R:
-			screen.hide()
-			get_tree().paused = false
-			get_tree().change_scene_to_file("res://Scenes/menu.tscn")
+			# Back to the top floor, secrets kept, with a new countdown.
+			leave("res://Scenes/room4.tscn")
+		elif event.physical_keycode == KEY_N:
+			leave("res://Scenes/menu.tscn")
+
+func leave(path: String) -> void:
+	screen.hide()
+	get_tree().paused = false
+	get_tree().change_scene_to_file(path)

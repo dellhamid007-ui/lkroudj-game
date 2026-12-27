@@ -383,8 +383,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif state == State.OUTRO:
 				dialogue.stop()
 				leave()
-		elif event.physical_keycode == KEY_R and state == State.PLAYING:
-			get_tree().reload_current_scene()
 	if state != State.PLAYING:
 		return
 	for player in players:

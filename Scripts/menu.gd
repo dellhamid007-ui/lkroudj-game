@@ -32,9 +32,11 @@ func _ready() -> void:
 	gap.custom_minimum_size.y = 24
 	column.add_child(gap)
 
+	if Game.has_save():
+		add_button("Continue", Game.continue_game)
 	add_button("Play", func(): get_tree().change_scene_to_file("res://Scenes/select.tscn"))
 	add_button("How to play", func(): show_popup(
-		"PLAYER 1 (future)\nA / D move (Q / D on AZERTY)\nW jump (Z on AZERTY), S crouch\nE grab and confirm\n\nPLAYER 2 (past)\nArrows move, jump and crouch\nEnter grab and confirm"))
+		"GOAL: find your two missing friends.\nYou are split in time, so talk to each other!\n\nPLAYER 1 (future)\nA / D move (Q / D on AZERTY)\nW jump (Z on AZERTY), S crouch, E grab\n\nPLAYER 2 (past)\nArrows move, jump, crouch, Enter grab\n\nEsc: pause     Hold R: restart\nGamepad: D-pad / stick, A jump, X grab,\nStart pause, hold Back restart"))
 	add_button("Credits", func(): show_popup(
 		"A game by a team of four\n\nAnes - lead programmer\nAdnane - puzzles and levels\nAbdelhamid - art\nMaram - story, UI and sound\n\nFont: Pixelify Sans (OFL)"))
 	add_button("Exit", quit_game)
@@ -73,14 +75,14 @@ func add_button(words: String, action: Callable) -> void:
 func build_popup() -> void:
 	popup = PanelContainer.new()
 	popup.add_theme_stylebox_override("panel", UI.panel())
-	popup.position = Vector2(150, 250)
-	popup.custom_minimum_size = Vector2(560, 400)
+	popup.position = Vector2(150, 242)
+	popup.custom_minimum_size = Vector2(560, 456)
 	popup.hide()
 	add_child(popup)
 	var inside := VBoxContainer.new()
 	inside.alignment = BoxContainer.ALIGNMENT_CENTER
 	popup.add_child(inside)
-	popup_text = UI.label("", 24)
+	popup_text = UI.label("", 21)
 	popup_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	popup_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	inside.add_child(popup_text)

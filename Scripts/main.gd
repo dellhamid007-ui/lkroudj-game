@@ -13,6 +13,10 @@ func _ready() -> void:
 	preload("res://Scripts/egg.gd").hide_in.call_deferred(past, "room1", Vector2(-740, 584))
 	Decor.apply(past, false)
 	Decor.apply(future, true)
+	var ruin := preload("res://Scripts/future_ruin.gd").add(future, 584.0,
+			[Vector2(-620, 250), Vector2(-330, 180), Vector2(-60, 300), Vector2(190, 140), Vector2(480, 270), Vector2(720, 200)],
+			[-640.0, -250.0, 60.0, 300.0, 640.0])
+	future.move_child(ruin, 1) # in front of the back wall, behind everything else
 	past.get_node("Box").landed.connect(_on_past_box_landed)
 	past.get_node("Soil").planted.connect(future.get_node("Tree").grow)
 	future.get_node("StompButton").pressed_changed.connect(past.get_node("Door").set_open)
@@ -33,5 +37,5 @@ func _physics_process(_delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if won and event is InputEventKey and event.pressed and event.physical_keycode == KEY_N:
 		Game.go("res://Scenes/room2.tscn", "FLOOR 2", "The Bridge")
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_R:
-		get_tree().reload_current_scene()
+	if won and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_R:
+		get_tree().reload_current_scene() # replay; during play R is held (extras.gd)
