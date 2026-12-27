@@ -4,7 +4,7 @@ extends Node2D
 # clock hand from the high shelf and put it back in the clock.
 # E / Enter: talk, take, place. R restarts. Escape skips the talking.
 
-const NEXT_SCENE := "res://Scenes/main.tscn"
+const NEXT_SCENE := "res://Scenes/split.tscn"
 const PLAYER := preload("res://Scenes/player.tscn")
 const Dialogue := preload("res://Scripts/dialogue.gd")
 const STEP_SOUND := preload("res://Sounds/footstep_wood.mp3")
@@ -364,7 +364,7 @@ func leave() -> void:
 	if state == State.LEAVING:
 		return
 	state = State.LEAVING
-	fade_to(1.0, 1.2).finished.connect(func(): Game.go(NEXT_SCENE, "FLOOR 1", "The Seed"))
+	fade_to(1.0, 1.2).finished.connect(func(): get_tree().change_scene_to_file(NEXT_SCENE))
 
 func fade_to(alpha: float, seconds: float) -> Tween:
 	var tween := create_tween()

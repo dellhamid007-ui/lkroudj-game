@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="New Game Project"
+config/name="Meanwhile"
 run/main_scene="res://Scenes/menu.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 run/size/viewport_height=720
@@ -20,6 +20,8 @@ run/size/viewport_height=720
 Game="*uid://b0ty32plikcic"
 ClockVoice="*uid://f5741wu8qylg"
 Countdown="*uid://boo5u55nr6q7a"
+Extras="*res://Scripts/extras.gd"
+Juice="*res://Scripts/juice.gd"
 
 [display]
 

@@ -16,8 +16,9 @@ const STEP_EVERY := 0.32     # seconds between footstep sounds
 
 # [speaker, line]. 0 = first player, 1 = second. {a} {b} are the missing friends.
 const LINES := [
-	[0, "This is the last place their phones showed up..."],
-	[1, "The old clock tower? {a} and {b} never said they'd come here."],
+	[0, "{a} and {b} are missing. This is the last place their phones showed up..."],
+	[1, "The old clock tower? They never said they'd come here."],
+	[0, "Everyone says this tower broke years ago. Why would they come here?"],
 	[0, "Look at the clock. It hasn't moved since we arrived."],
 	[1, "You think they went inside?"],
 	[0, "Only one way to find out."],
@@ -60,6 +61,7 @@ func build_actors() -> void:
 		actor.scale = Vector2.ONE * 128.0 / actor.texture.get_height()
 		actor.position = Vector2([150.0, 330.0][i], GROUND_Y - 64)
 		actor.flip_h = i == 1 # they face each other
+		actor.self_modulate = Color(0.8, 0.84, 1.05) # moonlight
 		add_child(actor)
 		actors.append(actor)
 

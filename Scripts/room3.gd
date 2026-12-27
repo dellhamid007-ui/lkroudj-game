@@ -25,6 +25,6 @@ func _physics_process(_delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if won and event is InputEventKey and event.pressed and event.physical_keycode == KEY_N:
-		Game.go("res://Scenes/room4.tscn", "THE TOP", "Meanwhile...")
+		Game.go("res://Scenes/gear_floor.tscn", "FLOOR 4", "The Gears")
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_R:
 		get_tree().reload_current_scene()

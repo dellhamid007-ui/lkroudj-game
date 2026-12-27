@@ -13,6 +13,7 @@ func _ready() -> void:
 
 func explode() -> void:
 	ClockVoice.dialogue.stop()
+	Juice.play("boom", 1.0, 0.0)
 	get_tree().paused = true
 	for child in screen.get_children():
 		child.queue_free()

@@ -36,7 +36,7 @@ func _ready() -> void:
 	add_button("How to play", func(): show_popup(
 		"PLAYER 1 (future)\nA / D move (Q / D on AZERTY)\nW jump (Z on AZERTY), S crouch\nE grab and confirm\n\nPLAYER 2 (past)\nArrows move, jump and crouch\nEnter grab and confirm"))
 	add_button("Credits", func(): show_popup(
-		"A game by a team of four\n\nFont: Pixelify Sans (OFL)"))
+		"A game by a team of four\n\nAnes - lead programmer\nAdnane - puzzles and levels\nAbdelhamid - art\nMaram - story, UI and sound\n\nFont: Pixelify Sans (OFL)"))
 	add_button("Exit", quit_game)
 	build_popup()
 	buttons[0].grab_focus()
